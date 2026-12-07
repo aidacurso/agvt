@@ -1,0 +1,1386 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Águas Vittoria — Painel Operacional & Financeiro (Conexão Automática)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Águas Vittoria" />
+  <link id="pwa-manifest-link" rel="manifest" href="" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; background-color: #f1f5f9; color: #0f172a; }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #e2e8f0; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow">
+          AV
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Águas Vittoria — Painel Operacional & Financeiro</h1>
+          <div class="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+            <span>Estoque Pronto • Garrafas Vazias • ZAP • Balanço em Tempo Real</span>
+            <span id="cloud-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
+              Supabase: Conectando...
+            </span>
+            <span id="bling-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700">
+              Bling: Opcional
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <button onclick="openConfigModal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm">
+          Chave / Config
+        </button>
+        <button onclick="syncBlingNow()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white transition shadow-sm">
+          Sincronizar Bling
+        </button>
+        <button onclick="syncFromCloud(true)" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white transition">
+          Atualizar Nuvem
+        </button>
+        <button onclick="exportBackupJSON()" class="px-3 py-1.5 text-xs font-semibold rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition">
+          Backup .json
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Modal de Configuração (Apenas se precisar ajustar a chave pública anon/publishable ou token Bling) -->
+  <div id="config-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4 my-8">
+      <div>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2 py-0.5 rounded">Conexão Automática</span>
+        <h2 class="mt-1.5 text-lg font-extrabold text-slate-900">Configuração do Banco (Sem Senha do DB)</h2>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+          O painel <strong>não usa a senha do banco PostgreSQL</strong>. Ele usa a <strong>Project URL</strong> e a chave pública (<code>anon</code> / <code>publishable</code>) da API REST do Supabase.
+        </p>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2.5">
+        <div class="text-xs font-bold text-slate-800">1. Supabase</div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Project URL</label>
+          <input id="modal-sb-url" type="text" placeholder="https://dlyymhygokukdjtskhwa.supabase.co" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-sky-600 font-mono bg-white" />
+          <p class="text-[10px] text-slate-500 mt-1">Use o domínio da API (<code>https://dlyymhygokukdjtskhwa.supabase.co</code>), nunca com <code>db.</code> no início.</p>
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Chave Pública (anon / publishable)</label>
+          <input id="modal-sb-key" type="text" placeholder="Cole a chave anon/publishable do Supabase" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-sky-600 font-mono bg-white" />
+        </div>
+      </div>
+
+      <div class="p-3.5 rounded-xl bg-indigo-50/50 border border-indigo-200/80 space-y-2.5">
+        <div class="text-xs font-bold text-indigo-950">2. Token do Bling (Opcional)</div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Bling Access Token</label>
+          <input id="modal-bling-token" type="password" placeholder="Opcional" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-600 font-mono bg-white" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Proxy / CORS URL (Opcional)</label>
+          <input id="modal-bling-proxy" type="text" placeholder="Ex: https://corsproxy.io/? ou vazio" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 focus:outline-none focus:border-indigo-600 font-mono bg-white" />
+        </div>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-2 pt-1">
+        <button onclick="saveConfigAndConnect()" class="flex-1 py-2.5 px-4 text-xs font-extrabold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition">
+          Salvar e Conectar Agora
+        </button>
+        <button onclick="closeConfigModal()" class="py-2.5 px-3 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+          Fechar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
+
+    <!-- KPIs Balanço Instantâneo -->
+    <section aria-label="Balanço Instantâneo">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Caixa Disponível</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Ativo</span>
+          </div>
+          <div id="kpi-cash" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</div>
+          <div class="mt-2 flex items-center gap-1.5">
+            <input id="input-initial-cash" type="number" step="0.01" placeholder="Saldo inicial R$" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-sky-500" />
+            <button onclick="setInitialCash()" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-800 text-white rounded-lg hover:bg-slate-700">Salvar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor Estoque (Venda)</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">Potencial</span>
+          </div>
+          <div id="kpi-stock-total" class="mt-2 text-2xl font-extrabold text-sky-700 tabular-nums">R$ 0,00</div>
+          <p id="kpi-stock-breakdown" class="mt-1.5 text-[11px] text-slate-500 leading-snug">
+            Pronto: R$ 0,00 | Vazias: R$ 0,00
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">A Receber</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Direitos</span>
+          </div>
+          <div id="kpi-receivable" class="mt-2 text-2xl font-extrabold text-indigo-700 tabular-nums">R$ 0,00</div>
+          <p id="kpi-receivable-count" class="mt-1.5 text-[11px] text-slate-500">0 títulos pendentes</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">A Pagar</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-medium">Passivo</span>
+          </div>
+          <div id="kpi-payable" class="mt-2 text-2xl font-extrabold text-rose-600 tabular-nums">R$ 0,00</div>
+          <p id="kpi-payable-count" class="mt-1.5 text-[11px] text-slate-500">0 contas pendentes</p>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Balanço Líquido</span>
+            <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-300 font-semibold">TEMPO REAL</span>
+          </div>
+          <div id="kpi-net-worth" class="mt-2 text-2xl font-extrabold text-white tabular-nums">R$ 0,00</div>
+          <p class="mt-1.5 text-[11px] text-slate-400 leading-snug">
+            Caixa + Estoque + Receber − Pagar
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Card Garrafas Vazias -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">1. Estoque de Garrafas Vazias — Potencial Médio de Venda</h2>
+              <p class="text-xs text-slate-500">Calculado automaticamente pela média ponderada dos produtos vendidos em cada embalagem (5L e 1L)</p>
+            </div>
+            <span id="empty-bottles-total-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 tabular-nums">
+              Potencial Vazias: R$ 0,00
+            </span>
+          </div>
+
+          <div class="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">G5LTV</span>
+                  <h3 class="mt-1 font-bold text-slate-900 text-sm">Garrafa 5L Vazia</h3>
+                  <p class="text-[11px] text-slate-500">Média de venda (Destilada, Bi-Desmi, etc.)</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] font-semibold uppercase text-sky-700 block">Média Venda</span>
+                  <span id="avg-sale-5l" class="text-sm font-extrabold text-sky-700 tabular-nums">R$ 8,47</span>
+                </div>
+              </div>
+
+              <div class="flex items-baseline justify-between pt-2 border-t border-slate-200/80">
+                <div>
+                  <span class="text-xs text-slate-500 block">Saldo Físico</span>
+                  <span id="qty-empty-5l" class="text-xl font-extrabold text-slate-900 tabular-nums">1.512 un</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-slate-500 block">Receita Potencial</span>
+                  <span id="val-empty-5l" class="text-base font-extrabold text-emerald-700 tabular-nums">R$ 12.806,64</span>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70 flex justify-between">
+                <span>Custo embalagem c/ tampa (R$ 2,33):</span>
+                <span id="cost-total-5l" class="font-semibold text-slate-700 tabular-nums">R$ 3.522,96</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 pt-1">
+                <input id="add-empty-5l" type="number" placeholder="Qtd (+ ou -)" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                <button onclick="adjustEmptyBottle('5L', 1)" class="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg whitespace-nowrap">+ Entrada</button>
+                <button onclick="adjustEmptyBottle('5L', -1)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg">- Baixa</button>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded">G1LV</span>
+                  <h3 class="mt-1 font-bold text-slate-900 text-sm">Garrafa 1L Vazia</h3>
+                  <p class="text-[11px] text-slate-500">Média de venda (Bi-Desmi, Destilada, etc.)</p>
+                </div>
+                <div class="text-right">
+                  <span class="text-[10px] font-semibold uppercase text-teal-700 block">Média Venda</span>
+                  <span id="avg-sale-1l" class="text-sm font-extrabold text-teal-700 tabular-nums">R$ 2,18</span>
+                </div>
+              </div>
+
+              <div class="flex items-baseline justify-between pt-2 border-t border-slate-200/80">
+                <div>
+                  <span class="text-xs text-slate-500 block">Saldo Físico</span>
+                  <span id="qty-empty-1l" class="text-xl font-extrabold text-slate-900 tabular-nums">14.900 un</span>
+                </div>
+                <div class="text-right">
+                  <span class="text-xs text-slate-500 block">Receita Potencial</span>
+                  <span id="val-empty-1l" class="text-base font-extrabold text-emerald-700 tabular-nums">R$ 32.482,00</span>
+                </div>
+              </div>
+
+              <div class="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-200/70 flex justify-between">
+                <span>Custo embalagem c/ tampa (R$ 0,98):</span>
+                <span id="cost-total-1l" class="font-semibold text-slate-700 tabular-nums">R$ 14.602,00</span>
+              </div>
+
+              <div class="flex items-center gap-1.5 pt-1">
+                <input id="add-empty-1l" type="number" placeholder="Qtd (+ ou -)" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                <button onclick="adjustEmptyBottle('1L', 1)" class="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg whitespace-nowrap">+ Entrada</button>
+                <button onclick="adjustEmptyBottle('1L', -1)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg">- Baixa</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Movimentação Rápida -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-slate-900">2. Movimentar Produção (Envase) ou Saída de Garrafas Cheias</h2>
+            <p class="text-xs text-slate-500">
+              • <strong>Produção / Envase:</strong> soma no estoque pronto e desconta automaticamente a garrafa vazia (5L ou 1L).<br>
+              • <strong>Saída / Venda:</strong> desconta do estoque pronto.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+            <div class="sm:col-span-5">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Produto Pronto</label>
+              <select id="mov-product" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white font-medium"></select>
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Quantidade</label>
+              <input id="mov-qty" type="number" min="1" placeholder="Ex: 100" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300" />
+            </div>
+            <div class="sm:col-span-5 flex gap-2">
+              <button onclick="handleProduction()" class="flex-1 py-2 px-3 text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-lg transition shadow-sm">
+                + Envasar (Produzir)
+              </button>
+              <button onclick="handleFinishedExit()" class="flex-1 py-2 px-3 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition shadow-sm">
+                − Saída Cheia
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tabela Produtos Prontos -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">3. Estoque de Produtos Prontos & Preço Médio de Venda</h2>
+              <p class="text-xs text-slate-500">Ao editar qualquer preço médio abaixo, a média das garrafas vazias 5L e 1L recalcula na hora</p>
+            </div>
+            <span id="finished-stock-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 tabular-nums">
+              Total Pronto: R$ 0,00
+            </span>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-slate-200 text-[11px] font-bold uppercase tracking-wider text-slate-500 bg-slate-50">
+                  <th class="py-2.5 px-4">Produto</th>
+                  <th class="py-2.5 px-3 text-center">Embalagem</th>
+                  <th class="py-2.5 px-3 text-right">Qtd Pronta</th>
+                  <th class="py-2.5 px-3 text-right">Preço Médio (R$)</th>
+                  <th class="py-2.5 px-4 text-right">Valor em Estoque</th>
+                </tr>
+              </thead>
+              <tbody id="products-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+            </table>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Coluna Direita -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+          <div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between">
+            <div>
+              <h2 class="text-sm font-bold flex items-center gap-2">
+                <span>Lançamento Rápido — Padrão ZAP</span>
+              </h2>
+              <p class="text-[11px] text-emerald-100">Cole uma ou várias linhas direto do seu grupo do WhatsApp</p>
+            </div>
+            <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-200">
+              Tempo Real
+            </span>
+          </div>
+
+          <div class="p-4 space-y-3 bg-emerald-50/40">
+            <div class="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-emerald-200/80 leading-relaxed">
+              <strong>Formato aceito (pode colar várias linhas de uma vez):</strong><br>
+              <code class="text-emerald-800 font-semibold">Entrada Vimalab 950,00</code><br>
+              <code class="text-emerald-800 font-semibold">Entrada Auto sales 1.418,00</code><br>
+              <code class="text-rose-700 font-semibold">Saída manutenção 20,00</code>
+            </div>
+
+            <textarea id="zap-input" rows="4" placeholder="Cole aqui as mensagens do ZAP...&#10;Ex:&#10;Entrada Vimalab 950,00&#10;Saída manutenção 20,00" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600 bg-white font-mono"></textarea>
+
+            <div class="flex items-center justify-between gap-2">
+              <button onclick="fillExampleZap()" class="text-xs text-emerald-700 hover:underline font-medium">
+                Testar com exemplo do print
+              </button>
+              <button onclick="processZapMessages()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
+                Processar Mensagens ZAP
+              </button>
+            </div>
+          </div>
+
+          <div class="border-t border-slate-200">
+            <div class="px-4 py-2 bg-slate-50 flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Últimas Movimentações Financeiras</span>
+              <span id="zap-count" class="text-[11px] text-slate-500">0 lançamentos</span>
+            </div>
+            <div id="zap-history" class="max-h-60 overflow-y-auto divide-y divide-slate-100 px-4 py-1 text-xs">
+              <p class="py-4 text-center text-slate-400">Nenhum lançamento registrado ainda.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="border-b border-slate-200 flex">
+            <button id="tab-receivable" onclick="switchFinTab('receivable')" class="flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 bg-indigo-50/40">
+              Contas a Receber
+            </button>
+            <button id="tab-payable" onclick="switchFinTab('payable')" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+              Contas a Pagar
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-12 gap-2">
+              <input id="fin-desc" type="text" placeholder="Cliente ou Fornecedor" class="col-span-6 text-xs px-2.5 py-2 rounded-lg border border-slate-300" />
+              <input id="fin-val" type="number" step="0.01" placeholder="Valor R$" class="col-span-3 text-xs px-2.5 py-2 rounded-lg border border-slate-300" />
+              <button onclick="addFinancialTitle()" class="col-span-3 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg">
+                + Adicionar
+              </button>
+            </div>
+
+            <div id="fin-list" class="max-h-60 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const INITIAL_PRODUCTS = [
+      { code: "ADESTI5LT", name: "ÁGUA DESTILADA 5L", category: "Agua", stock: 0, avgPrice: 8.56, histWeight: 37266, bottle: "5L" },
+      { code: "ADESTI1LT", name: "ÁGUA DESTILADA 1L", category: "Agua", stock: 0, avgPrice: 3.18, histWeight: 21650, bottle: "1L" },
+      { code: "ABDESMI5LT", name: "ÁGUA BI-DESMINERALIZADA 5L", category: "Agua", stock: 0, avgPrice: 7.45, histWeight: 9461, bottle: "5L" },
+      { code: "ABDESMI1LT", name: "ÁGUA BI DESMINERALIZADA 1L", category: "Agua", stock: 0, avgPrice: 1.88, histWeight: 93669, bottle: "1L" },
+      { code: "ABDESTI5LT", name: "ÁGUA BI-DESTILADA 5L", category: "Agua", stock: 0, avgPrice: 10.69, histWeight: 401, bottle: "5L" },
+      { code: "ADEIO5LT", name: "ÁGUA DEIONIZADA 5L", category: "Agua", stock: 0, avgPrice: 13.43, histWeight: 313, bottle: "5L" },
+      { code: "FRR 5LT", name: "FLUIDO PARA RADIADORES ROSA 5LT", category: "Aditivo", stock: 0, avgPrice: 13.13, histWeight: 806, bottle: "5L" },
+      { code: "FRR 1LT", name: "FLUIDO PARA RADIADORES ROSA 1L", category: "Aditivo", stock: 0, avgPrice: 2.67, histWeight: 13464, bottle: "1L" },
+      { code: "FRV 1LT", name: "FLUIDO PARA RADIADORES VERDE 1L", category: "Aditivo", stock: 0, avgPrice: 3.50, histWeight: 15, bottle: "1L" },
+      { code: "ABD1LGRANEL", name: "ÁGUA BI-DESMINERALIZADA GRANEL (L)", category: "Agua", stock: 0, avgPrice: 1.86, histWeight: 7500, bottle: "none" },
+      { code: "AGGL", name: "ÁGUA DESTILADA GRANEL (L)", category: "Agua", stock: 0, avgPrice: 2.40, histWeight: 2000, bottle: "none" },
+      { code: "ADEIOL", name: "ÁGUA DEIONIZADA GRANEL (L)", category: "Agua", stock: 0, avgPrice: 3.41, histWeight: 220, bottle: "none" },
+      { code: "AGB1000", name: "ÁGUA BI-DESMINERALIZADA IBC 1000L", category: "Agua", stock: 0, avgPrice: 2750.00, histWeight: 4, bottle: "none" },
+      { code: "ADEIO1000", name: "ÁGUA DEIONIZADA 1000L (SEM IBC)", category: "Agua", stock: 0, avgPrice: 1200.00, histWeight: 1, bottle: "none" }
+    ];
+
+    const LOCAL_CACHE_KEY = "aguas_vittoria_local_cache_v7";
+    const SAVED_CONFIG_KEY = "aguas_vittoria_sb_config_v7";
+    const DEFAULT_SB_URL = "https://dlyymhygokukdjtskhwa.supabase.co";
+
+    function normalizeSupabaseUrl(rawUrl) {
+      let u = (rawUrl || "https://dlyymhygokukdjtskhwa.supabase.co").trim();
+      if (!/^https?:\/\//i.test(u)) {
+        u = "https://" + u;
+      }
+      u = u.replace(/^(https?:\/\/)db\./i, "$1");
+      u = u.replace(/\/rest\/v1.*$/i, "");
+      u = u.replace(/\/+$/, "");
+      return u;
+    }
+
+
+    // Carrega URL e chave pública (anon/publishable) automaticamente sem exigir senha do DB
+    let config = loadSavedConfig();
+    let sbConnected = false;
+    let state = loadLocalCache();
+    let currentFinTab = "receivable";
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(SAVED_CONFIG_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            sbUrl: normalizeSupabaseUrl(parsed.sbUrl),
+            sbKey: parsed.sbKey || "",
+            blingToken: parsed.blingToken || "",
+            blingProxy: parsed.blingProxy || ""
+          };
+        }
+      } catch (e) {}
+      return {
+        sbUrl: DEFAULT_SB_URL,
+        sbKey: "",
+        blingToken: "",
+        blingProxy: ""
+      };
+    }
+
+    function saveConfig() {
+      try {
+        localStorage.setItem(SAVED_CONFIG_KEY, JSON.stringify({
+          sbUrl: config.sbUrl,
+          sbKey: config.sbKey,
+          blingToken: config.blingToken,
+          blingProxy: config.blingProxy
+        }));
+      } catch (e) {}
+    }
+
+    function defaultState() {
+      return {
+        cash: 0,
+        emptyBottles: {
+          "5L": { qty: 1512, cost: 2.33 },
+          "1L": { qty: 14900, cost: 0.98 }
+        },
+        products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+        zapLogs: [],
+        receivables: [],
+        payables: []
+      };
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveLocalCacheOnly() {
+      try {
+        localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function openConfigModal() {
+      document.getElementById("modal-sb-url").value = config.sbUrl || DEFAULT_SB_URL;
+      document.getElementById("modal-sb-key").value = config.sbKey || "";
+      document.getElementById("modal-bling-token").value = config.blingToken || "";
+      document.getElementById("modal-bling-proxy").value = config.blingProxy || "";
+      document.getElementById("config-modal").classList.remove("hidden");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("config-modal").classList.add("hidden");
+    }
+
+    function updateStatusBadges() {
+      const sbBadge = document.getElementById("cloud-status-badge");
+      if (sbConnected) {
+        sbBadge.textContent = "Supabase: Conectado";
+        sbBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else if (config.sbKey) {
+        sbBadge.textContent = "Supabase: Reconectando...";
+        sbBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      } else {
+        sbBadge.textContent = "Supabase: Falta Chave Pública";
+        sbBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/40";
+      }
+
+      const blBadge = document.getElementById("bling-status-badge");
+      if (config.blingToken) {
+        blBadge.textContent = "Bling: Configurado";
+        blBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-indigo-500/25 text-indigo-200 border border-indigo-400/40";
+      } else {
+        blBadge.textContent = "Bling: Opcional";
+        blBadge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700";
+      }
+    }
+
+    function sbHeaders() {
+      return {
+        "Content-Type": "application/json",
+        "apikey": config.sbKey,
+        "Authorization": "Bearer " + config.sbKey,
+        "Prefer": "return=representation"
+      };
+    }
+
+    async function saveConfigAndConnect() {
+      config.sbUrl = normalizeSupabaseUrl(document.getElementById("modal-sb-url").value);
+      config.sbKey = document.getElementById("modal-sb-key").value.trim();
+      config.blingToken = document.getElementById("modal-bling-token").value.trim();
+      config.blingProxy = document.getElementById("modal-bling-proxy").value.trim();
+      saveConfig();
+      closeConfigModal();
+      await autoConnectSupabase(true);
+    }
+
+    async function autoConnectSupabase(showFeedback) {
+      if (!config.sbUrl || !config.sbKey) {
+        sbConnected = false;
+        updateStatusBadges();
+        return;
+      }
+
+      try {
+        const resCaixa = await fetch(config.sbUrl + "/rest/v1/caixa_config?id=eq.1&select=saldo_atual", {
+          headers: sbHeaders()
+        });
+        if (!resCaixa.ok) {
+          throw new Error("HTTP " + resCaixa.status);
+        }
+        sbConnected = true;
+        updateStatusBadges();
+        await syncFromCloud(false, true);
+        if (showFeedback) alert("Conectado automaticamente ao Supabase!");
+      } catch (err) {
+        sbConnected = false;
+        updateStatusBadges();
+        if (showFeedback) {
+          alert("Não foi possível conectar ao Supabase: " + err.message);
+        }
+      }
+    }
+
+    async function syncFromCloud(showAlert, silentError) {
+      if (!config.sbUrl || !config.sbKey) {
+        if (showAlert) openConfigModal();
+        return;
+      }
+
+      try {
+        const resCaixa = await fetch(config.sbUrl + "/rest/v1/caixa_config?id=eq.1&select=saldo_atual", {
+          headers: sbHeaders()
+        });
+        if (!resCaixa.ok) throw new Error("Falha ao ler caixa_config (" + resCaixa.status + ").");
+        const rowsCaixa = await resCaixa.json();
+        if (rowsCaixa && rowsCaixa.length > 0) {
+          state.cash = Number(rowsCaixa[0].saldo_atual) || 0;
+        }
+
+        const resBottles = await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?select=*", {
+          headers: sbHeaders()
+        });
+        if (resBottles.ok) {
+          const rowsBottles = await resBottles.json();
+          rowsBottles.forEach(function(b) {
+            if (b.tamanho === "5L" || b.tamanho === "1L") {
+              state.emptyBottles[b.tamanho] = {
+                qty: Number(b.quantidade_atual) || 0,
+                cost: Number(b.custo_embalagem) || (b.tamanho === "5L" ? 2.33 : 0.98)
+              };
+            }
+          });
+        }
+
+        const resProds = await fetch(config.sbUrl + "/rest/v1/produtos_config?select=*&order=id.asc", {
+          headers: sbHeaders()
+        });
+        if (resProds.ok) {
+          const rowsProds = await resProds.json();
+          if (rowsProds && rowsProds.length > 0) {
+            state.products = rowsProds.map(function(p) {
+              return {
+                code: p.codigo_bling,
+                name: p.nome,
+                category: p.categoria || "Agua",
+                stock: Number(p.estoque_atual) || 0,
+                avgPrice: Number(p.preco_medio_venda) || 0,
+                histWeight: Number(p.peso_historico) || 1,
+                bottle: p.tamanho_garrafa || "none"
+              };
+            });
+          }
+        }
+
+        const resLanc = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros?select=*&order=created_at.desc&limit=50", {
+          headers: sbHeaders()
+        });
+        if (resLanc.ok) {
+          const rowsLanc = await resLanc.json();
+          state.zapLogs = rowsLanc.map(function(l) {
+            return {
+              id: l.id,
+              type: l.tipo,
+              desc: l.descricao,
+              amount: Number(l.valor) || 0,
+              date: new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+            };
+          });
+        }
+
+        const resTit = await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?select=*&status=eq.pendente&order=created_at.desc", {
+          headers: sbHeaders()
+        });
+        if (resTit.ok) {
+          const rowsTit = await resTit.json();
+          state.receivables = rowsTit.filter(function(t) { return t.tipo === "receber"; }).map(function(t) {
+            return { id: t.id, desc: t.descricao, amount: Number(t.valor) || 0 };
+          });
+          state.payables = rowsTit.filter(function(t) { return t.tipo === "pagar"; }).map(function(t) {
+            return { id: t.id, desc: t.descricao, amount: Number(t.valor) || 0 };
+          });
+        }
+
+        sbConnected = true;
+        updateStatusBadges();
+        saveLocalCacheOnly();
+        renderAll();
+        if (showAlert) alert("Dados atualizados do banco com sucesso!");
+      } catch (err) {
+        sbConnected = false;
+        updateStatusBadges();
+        if (!silentError) {
+          alert("Erro ao sincronizar com Supabase: " + err.message);
+        }
+      }
+    }
+
+    async function blingFetch(path) {
+      const targetUrl = "https://www.bling.com.br/Api/v3" + path;
+      const finalUrl = config.blingProxy
+        ? (config.blingProxy.endsWith("=") || config.blingProxy.endsWith("/")
+            ? config.blingProxy + encodeURIComponent(targetUrl)
+            : config.blingProxy + targetUrl)
+        : targetUrl;
+
+      const resp = await fetch(finalUrl, {
+        headers: {
+          "Authorization": "Bearer " + config.blingToken,
+          "Accept": "application/json"
+        }
+      });
+
+      if (!resp.ok) {
+        const txt = await resp.text();
+        throw new Error("Bling API (" + resp.status + "): " + txt.slice(0, 180));
+      }
+      return await resp.json();
+    }
+
+    async function syncBlingNow() {
+      if (!config.blingToken) {
+        openConfigModal();
+        return;
+      }
+
+      try {
+        const prodsData = await blingFetch("/produtos?pagina=1&limite=100");
+        const blingProds = Array.isArray(prodsData && prodsData.data) ? prodsData.data : [];
+
+        const codeToId = {};
+        blingProds.forEach(function(bp) {
+          if (bp.codigo) {
+            codeToId[String(bp.codigo).trim().toUpperCase()] = bp.id;
+          }
+        });
+
+        const idsToQuery = [];
+        state.products.forEach(function(p) {
+          const foundId = codeToId[p.code.toUpperCase()];
+          if (foundId) idsToQuery.push(foundId);
+        });
+        if (codeToId["G5LTV"]) idsToQuery.push(codeToId["G5LTV"]);
+        if (codeToId["G1LV"]) idsToQuery.push(codeToId["G1LV"]);
+
+        if (idsToQuery.length > 0) {
+          const uniqueIds = Array.from(new Set(idsToQuery));
+          const saldosData = await blingFetch("/estoques/saldos?idsProdutos[]=" + uniqueIds.join("&idsProdutos[]="));
+          const saldosList = Array.isArray(saldosData && saldosData.data) ? saldosData.data : [];
+
+          const idToSaldo = {};
+          saldosList.forEach(function(item) {
+            const pid = item.produto && item.produto.id ? item.produto.id : item.idProduto;
+            const qtd = item.saldoFisicoTotal !== undefined ? Number(item.saldoFisicoTotal) : Number(item.saldoFisico || 0);
+            if (pid) idToSaldo[pid] = qtd;
+          });
+
+          state.products.forEach(function(p) {
+            const pid = codeToId[p.code.toUpperCase()];
+            if (pid && idToSaldo[pid] !== undefined) {
+              p.stock = Math.max(0, Math.round(idToSaldo[pid]));
+            }
+          });
+
+          if (codeToId["G5LTV"] && idToSaldo[codeToId["G5LTV"]] !== undefined) {
+            state.emptyBottles["5L"].qty = Math.max(0, Math.round(idToSaldo[codeToId["G5LTV"]]));
+          }
+          if (codeToId["G1LV"] && idToSaldo[codeToId["G1LV"]] !== undefined) {
+            state.emptyBottles["1L"].qty = Math.max(0, Math.round(idToSaldo[codeToId["G1LV"]]));
+          }
+        }
+
+        const ordersData = await blingFetch("/pedidos/vendas?pagina=1&limite=100");
+        const ordersList = Array.isArray(ordersData && ordersData.data) ? ordersData.data : [];
+
+        const statsByCode = {};
+        for (let i = 0; i < Math.min(ordersList.length, 40); i++) {
+          const ord = ordersList[i];
+          if (!ord || !ord.id) continue;
+          try {
+            const detail = await blingFetch("/pedidos/vendas/" + ord.id);
+            const itens = detail && detail.data && Array.isArray(detail.data.itens) ? detail.data.itens : [];
+            itens.forEach(function(it) {
+              const sku = (it.codigo || "").trim().toUpperCase();
+              const qtd = Number(it.quantidade || 0);
+              const unit = Number(it.valor || 0);
+              if (sku && qtd > 0 && unit > 0) {
+                if (!statsByCode[sku]) statsByCode[sku] = { qtd: 0, total: 0 };
+                statsByCode[sku].qtd += qtd;
+                statsByCode[sku].total += qtd * unit;
+              }
+            });
+          } catch (e) {}
+        }
+
+        state.products.forEach(function(p) {
+          const st = statsByCode[p.code.toUpperCase()];
+          if (st && st.qtd > 0) {
+            p.avgPrice = Number((st.total / st.qtd).toFixed(2));
+            p.histWeight += st.qtd;
+          }
+        });
+
+        try {
+          const recData = await blingFetch("/contas/receber?situacoes[]=1&pagina=1&limite=100");
+          const recRows = Array.isArray(recData && recData.data) ? recData.data : [];
+          if (recRows.length > 0) {
+            state.receivables = recRows.map(function(r, idx) {
+              return {
+                id: r.id || (100000 + idx),
+                desc: (r.contato && r.contato.nome) ? r.contato.nome : (r.historico || "Conta a Receber Bling"),
+                amount: Number(r.valor || r.saldo || 0)
+              };
+            }).filter(function(x) { return x.amount > 0; });
+          }
+        } catch (e) {}
+
+        try {
+          const payData = await blingFetch("/contas/pagar?situacoes[]=1&pagina=1&limite=100");
+          const payRows = Array.isArray(payData && payData.data) ? payData.data : [];
+          if (payRows.length > 0) {
+            state.payables = payRows.map(function(r, idx) {
+              return {
+                id: r.id || (200000 + idx),
+                desc: (r.contato && r.contato.nome) ? r.contato.nome : (r.historico || "Conta a Pagar Bling"),
+                amount: Number(r.valor || r.saldo || 0)
+              };
+            }).filter(function(x) { return x.amount > 0; });
+          }
+        } catch (e) {}
+
+        await persistState({ syncAllProducts: true });
+        alert("Sincronização com o Bling concluída e salva no banco!");
+      } catch (err) {
+        alert("Erro ao sincronizar Bling: " + err.message);
+      }
+    }
+
+    async function persistState(options) {
+      options = options || {};
+      saveLocalCacheOnly();
+      renderAll();
+
+      if (!config.sbUrl || !config.sbKey) return;
+
+      try {
+        await fetch(config.sbUrl + "/rest/v1/caixa_config?id=eq.1", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({ saldo_atual: state.cash, updated_at: new Date().toISOString() })
+        });
+
+        const avg5 = getBottleAvgSalePrice("5L");
+        const avg1 = getBottleAvgSalePrice("1L");
+
+        await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?tamanho=eq.5L", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({
+            quantidade_atual: state.emptyBottles["5L"].qty,
+            custo_embalagem: state.emptyBottles["5L"].cost,
+            media_venda_calculada: Number(avg5.toFixed(2)),
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?tamanho=eq.1L", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({
+            quantidade_atual: state.emptyBottles["1L"].qty,
+            custo_embalagem: state.emptyBottles["1L"].cost,
+            media_venda_calculada: Number(avg1.toFixed(2)),
+            updated_at: new Date().toISOString()
+          })
+        });
+
+        if (options.syncAllProducts) {
+          for (let i = 0; i < state.products.length; i++) {
+            const p = state.products[i];
+            await fetch(config.sbUrl + "/rest/v1/produtos_config?codigo_bling=eq." + encodeURIComponent(p.code), {
+              method: "PATCH",
+              headers: sbHeaders(),
+              body: JSON.stringify({
+                estoque_atual: p.stock,
+                preco_medio_venda: p.avgPrice,
+                peso_historico: p.histWeight,
+                updated_at: new Date().toISOString()
+              })
+            });
+          }
+        } else if (options.productCode) {
+          const prod = state.products.find(function(p) { return p.code === options.productCode; });
+          if (prod) {
+            await fetch(config.sbUrl + "/rest/v1/produtos_config?codigo_bling=eq." + encodeURIComponent(prod.code), {
+              method: "PATCH",
+              headers: sbHeaders(),
+              body: JSON.stringify({
+                estoque_atual: prod.stock,
+                preco_medio_venda: prod.avgPrice,
+                peso_historico: prod.histWeight,
+                updated_at: new Date().toISOString()
+              })
+            });
+          }
+        }
+
+        if (options.newZapItems && options.newZapItems.length > 0) {
+          await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros", {
+            method: "POST",
+            headers: sbHeaders(),
+            body: JSON.stringify(options.newZapItems)
+          });
+        }
+
+        if (options.newTitle) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros", {
+            method: "POST",
+            headers: sbHeaders(),
+            body: JSON.stringify(options.newTitle)
+          });
+        }
+
+        if (options.settleTitleId) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?id=eq." + options.settleTitleId, {
+            method: "PATCH",
+            headers: sbHeaders(),
+            body: JSON.stringify({ status: "liquidado", liquidado_em: new Date().toISOString() })
+          });
+        }
+
+        if (options.deleteTitleId) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?id=eq." + options.deleteTitleId, {
+            method: "DELETE",
+            headers: sbHeaders()
+          });
+        }
+        sbConnected = true;
+        updateStatusBadges();
+      } catch (err) {
+        console.error("Erro ao gravar no Supabase:", err);
+      }
+    }
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function getBottleAvgSalePrice(size) {
+      const matching = state.products.filter(function(p) { return p.bottle === size; });
+      if (matching.length === 0) return 0;
+      let totalWeight = 0;
+      let weightedSum = 0;
+      matching.forEach(function(p) {
+        const w = p.histWeight || 1;
+        totalWeight += w;
+        weightedSum += p.avgPrice * w;
+      });
+      return totalWeight > 0 ? (weightedSum / totalWeight) : 0;
+    }
+
+    function setInitialCash() {
+      const val = parseFloat(document.getElementById("input-initial-cash").value);
+      if (isNaN(val)) return alert("Informe um valor numérico válido para o caixa.");
+      state.cash = val;
+      document.getElementById("input-initial-cash").value = "";
+      persistState();
+    }
+
+    function adjustEmptyBottle(size, sign) {
+      const input = document.getElementById(size === "5L" ? "add-empty-5l" : "add-empty-1l");
+      const qty = parseInt(input.value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe uma quantidade inteira maior que zero.");
+      const next = state.emptyBottles[size].qty + sign * qty;
+      if (next < 0) return alert("Saldo de garrafas vazias não pode ficar negativo.");
+      state.emptyBottles[size].qty = next;
+      input.value = "";
+      persistState();
+    }
+
+    function handleProduction() {
+      const code = document.getElementById("mov-product").value;
+      const qty = parseInt(document.getElementById("mov-qty").value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe a quantidade produzida/envasada.");
+
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (!prod) return;
+
+      if (prod.bottle === "5L" || prod.bottle === "1L") {
+        if (state.emptyBottles[prod.bottle].qty < qty) {
+          const ok = confirm("Atenção: você só tem " + state.emptyBottles[prod.bottle].qty + " garrafas vazias de " + prod.bottle + " no sistema. Deseja zerar as vazias e lançar a produção mesmo assim?");
+          if (!ok) return;
+          state.emptyBottles[prod.bottle].qty = 0;
+        } else {
+          state.emptyBottles[prod.bottle].qty -= qty;
+        }
+      }
+
+      prod.stock += qty;
+      document.getElementById("mov-qty").value = "";
+      persistState({ productCode: prod.code });
+    }
+
+    function handleFinishedExit() {
+      const code = document.getElementById("mov-product").value;
+      const qty = parseInt(document.getElementById("mov-qty").value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe a quantidade de saída.");
+
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (!prod) return;
+
+      if (prod.stock < qty) {
+        return alert("Estoque pronto insuficiente (" + prod.stock + " un disponíveis de " + prod.name + ").");
+      }
+
+      prod.stock -= qty;
+      document.getElementById("mov-qty").value = "";
+      persistState({ productCode: prod.code });
+    }
+
+    function updateProductStock(code, val) {
+      const n = parseInt(val, 10);
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (prod && !isNaN(n) && n >= 0) {
+        prod.stock = n;
+        persistState({ productCode: code });
+      }
+    }
+
+    function updateProductAvgPrice(code, val) {
+      const n = parseFloat(val);
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (prod && !isNaN(n) && n >= 0) {
+        prod.avgPrice = n;
+        persistState({ productCode: code });
+      }
+    }
+
+    function parseBrazilianNumber(str) {
+      if (str.indexOf(",") !== -1) {
+        const cleaned = str.replace(/\./g, "").replace(",", ".");
+        return parseFloat(cleaned);
+      }
+      return parseFloat(str);
+    }
+
+    function processZapMessages() {
+      const raw = document.getElementById("zap-input").value.trim();
+      if (!raw) return alert("Cole pelo menos uma mensagem no formato 'Entrada Nome 0,00' ou 'Saída Motivo 0,00'.");
+
+      const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      let processed = 0;
+      let errors = [];
+      let newDbRows = [];
+
+      lines.forEach(function(line) {
+        const cleanLine = line.replace(/\s+\d{1,2}:\d{2}\s*$/, "").trim();
+        const match = cleanLine.match(/^(entrada|sa[ií]da)\s+(.+?)\s+([\d.,]+)$/i);
+        if (!match) {
+          errors.push(line);
+          return;
+        }
+        const typeRaw = match[1].toLowerCase();
+        const isEntry = typeRaw.indexOf("entrada") === 0;
+        const desc = match[2].trim();
+        const amount = parseBrazilianNumber(match[3]);
+
+        if (isNaN(amount) || amount <= 0) {
+          errors.push(line);
+          return;
+        }
+
+        if (isEntry) {
+          state.cash += amount;
+        } else {
+          state.cash -= amount;
+        }
+
+        state.zapLogs.unshift({
+          id: Date.now() + Math.random(),
+          type: isEntry ? "entrada" : "saida",
+          desc: desc,
+          amount: amount,
+          date: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+        });
+
+        newDbRows.push({
+          tipo: isEntry ? "entrada" : "saida",
+          descricao: desc,
+          valor: amount,
+          origem: "ZAP",
+          mensagem_original: line
+        });
+
+        processed++;
+      });
+
+      if (processed > 0) {
+        document.getElementById("zap-input").value = "";
+        persistState({ newZapItems: newDbRows });
+      }
+
+      if (errors.length > 0) {
+        alert("Lançados: " + processed + ".\nNão reconhecidos (verifique o formato):\n- " + errors.join("\n- "));
+      }
+    }
+
+    function fillExampleZap() {
+      document.getElementById("zap-input").value = [
+        "Saída manutenção 20,00",
+        "Entrada Vimalab 950,00",
+        "Entrada Auto sales 1.418,00",
+        "Entrada Divicar 964,00",
+        "Entrada Vaimed 300,00",
+        "Entrada cir capixaba 540,00"
+      ].join("\n");
+    }
+
+    function switchFinTab(tab) {
+      currentFinTab = tab;
+      const tabRec = document.getElementById("tab-receivable");
+      const tabPay = document.getElementById("tab-payable");
+      if (tab === "receivable") {
+        tabRec.className = "flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 bg-indigo-50/40";
+        tabPay.className = "flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      } else {
+        tabPay.className = "flex-1 py-3 text-xs font-bold border-b-2 border-rose-600 text-rose-700 bg-rose-50/40";
+        tabRec.className = "flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      }
+      renderFinancialList();
+    }
+
+    function addFinancialTitle() {
+      const desc = document.getElementById("fin-desc").value.trim();
+      const val = parseFloat(document.getElementById("fin-val").value);
+      if (!desc || isNaN(val) || val <= 0) return alert("Preencha descrição e valor válido.");
+
+      const tempId = Date.now() + Math.random();
+      const item = { id: tempId, desc: desc, amount: val };
+      const dbTipo = currentFinTab === "receivable" ? "receber" : "pagar";
+
+      if (currentFinTab === "receivable") {
+        state.receivables.unshift(item);
+      } else {
+        state.payables.unshift(item);
+      }
+      document.getElementById("fin-desc").value = "";
+      document.getElementById("fin-val").value = "";
+
+      persistState({
+        newTitle: {
+          tipo: dbTipo,
+          descricao: desc,
+          valor: val,
+          status: "pendente"
+        }
+      });
+    }
+
+    function settleFinancialTitle(type, id) {
+      let zapItem = null;
+      if (type === "receivable") {
+        const idx = state.receivables.findIndex(function(i) { return i.id === id; });
+        if (idx > -1) {
+          const item = state.receivables.splice(idx, 1)[0];
+          state.cash += item.amount;
+          zapItem = {
+            tipo: "entrada",
+            descricao: "Recebimento: " + item.desc,
+            valor: item.amount,
+            origem: "Titulo"
+          };
+          state.zapLogs.unshift({
+            id: Date.now() + Math.random(),
+            type: "entrada",
+            desc: zapItem.descricao,
+            amount: item.amount,
+            date: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      } else {
+        const idx = state.payables.findIndex(function(i) { return i.id === id; });
+        if (idx > -1) {
+          const item = state.payables.splice(idx, 1)[0];
+          state.cash -= item.amount;
+          zapItem = {
+            tipo: "saida",
+            descricao: "Pagamento: " + item.desc,
+            valor: item.amount,
+            origem: "Titulo"
+          };
+          state.zapLogs.unshift({
+            id: Date.now() + Math.random(),
+            type: "saida",
+            desc: zapItem.descricao,
+            amount: item.amount,
+            date: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+          });
+        }
+      }
+
+      persistState({
+        settleTitleId: typeof id === "number" && id < 1e12 ? id : null,
+        newZapItems: zapItem ? [zapItem] : []
+      });
+    }
+
+    function deleteFinancialTitle(type, id) {
+      if (type === "receivable") {
+        state.receivables = state.receivables.filter(function(i) { return i.id !== id; });
+      } else {
+        state.payables = state.payables.filter(function(i) { return i.id !== id; });
+      }
+      persistState({
+        deleteTitleId: typeof id === "number" && id < 1e12 ? id : null
+      });
+    }
+
+    function renderFinancialList() {
+      const container = document.getElementById("fin-list");
+      const list = currentFinTab === "receivable" ? state.receivables : state.payables;
+      if (list.length === 0) {
+        container.innerHTML = '<p class="py-5 text-center text-slate-400">Nenhum título em ' + (currentFinTab === "receivable" ? "Contas a Receber" : "Contas a Pagar") + '.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(function(item) {
+        return '<div class="py-2.5 flex items-center justify-between gap-2">' +
+          '<div>' +
+            '<p class="font-semibold text-slate-800">' + item.desc + '</p>' +
+            '<span class="font-bold tabular-nums ' + (currentFinTab === "receivable" ? "text-indigo-700" : "text-rose-600") + '">' + formatBRL(item.amount) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5">' +
+            '<button onclick="settleFinancialTitle(\'' + currentFinTab + '\', ' + item.id + ')" class="px-2.5 py-1 text-[11px] font-bold rounded bg-emerald-600 hover:bg-emerald-700 text-white">' +
+              (currentFinTab === "receivable" ? "Receber" : "Pagar") +
+            '</button>' +
+            '<button onclick="deleteFinancialTitle(\'' + currentFinTab + '\', ' + item.id + ')" class="px-2 py-1 text-[11px] font-bold rounded bg-slate-100 hover:bg-slate-200 text-slate-600">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function renderAll() {
+      const q5 = state.emptyBottles["5L"].qty;
+      const avgSale5 = getBottleAvgSalePrice("5L");
+      const valPotential5 = q5 * avgSale5;
+      const costTotal5 = q5 * state.emptyBottles["5L"].cost;
+
+      const q1 = state.emptyBottles["1L"].qty;
+      const avgSale1 = getBottleAvgSalePrice("1L");
+      const valPotential1 = q1 * avgSale1;
+      const costTotal1 = q1 * state.emptyBottles["1L"].cost;
+
+      const totalEmptyPotentialVal = valPotential5 + valPotential1;
+
+      document.getElementById("avg-sale-5l").textContent = formatBRL(avgSale5);
+      document.getElementById("qty-empty-5l").textContent = q5.toLocaleString("pt-BR") + " un";
+      document.getElementById("val-empty-5l").textContent = formatBRL(valPotential5);
+      document.getElementById("cost-total-5l").textContent = formatBRL(costTotal5);
+
+      document.getElementById("avg-sale-1l").textContent = formatBRL(avgSale1);
+      document.getElementById("qty-empty-1l").textContent = q1.toLocaleString("pt-BR") + " un";
+      document.getElementById("val-empty-1l").textContent = formatBRL(valPotential1);
+      document.getElementById("cost-total-1l").textContent = formatBRL(costTotal1);
+
+      document.getElementById("empty-bottles-total-badge").textContent = "Potencial Vazias: " + formatBRL(totalEmptyPotentialVal);
+
+      const select = document.getElementById("mov-product");
+      const currentSelected = select.value;
+      select.innerHTML = state.products.map(function(p) {
+        return '<option value="' + p.code + '">' + p.name + ' (' + p.stock + ' un)</option>';
+      }).join("");
+      if (currentSelected) select.value = currentSelected;
+
+      let totalFinishedVal = 0;
+      const tbody = document.getElementById("products-table-body");
+      tbody.innerHTML = state.products.map(function(p) {
+        const lineVal = p.stock * p.avgPrice;
+        totalFinishedVal += lineVal;
+        const badge = p.bottle === "5L"
+          ? '<span class="px-2 py-0.5 rounded bg-sky-100 text-sky-800 font-semibold text-[11px]">Garrafa 5L</span>'
+          : p.bottle === "1L"
+          ? '<span class="px-2 py-0.5 rounded bg-teal-100 text-teal-800 font-semibold text-[11px]">Garrafa 1L</span>'
+          : '<span class="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[11px]">Granel / IBC</span>';
+
+        return '<tr class="hover:bg-slate-50/80">' +
+          '<td class="py-2.5 px-4">' +
+            '<div class="font-semibold text-slate-900">' + p.name + '</div>' +
+            '<div class="text-[10px] text-slate-400">' + p.code + '</div>' +
+          '</td>' +
+          '<td class="py-2.5 px-3 text-center">' + badge + '</td>' +
+          '<td class="py-2.5 px-3 text-right">' +
+            '<input type="number" min="0" value="' + p.stock + '" onchange="updateProductStock(\'' + p.code + '\', this.value)" class="w-20 text-right font-bold border border-slate-300 rounded px-2 py-1 tabular-nums bg-white" />' +
+          '</td>' +
+          '<td class="py-2.5 px-3 text-right">' +
+            '<input type="number" step="0.01" min="0" value="' + p.avgPrice.toFixed(2) + '" onchange="updateProductAvgPrice(\'' + p.code + '\', this.value)" class="w-20 text-right font-semibold border border-slate-300 rounded px-2 py-1 tabular-nums bg-white" />' +
+          '</td>' +
+          '<td class="py-2.5 px-4 text-right font-bold text-slate-900 tabular-nums">' + formatBRL(lineVal) + '</td>' +
+        '</tr>';
+      }).join("");
+
+      document.getElementById("finished-stock-badge").textContent = "Total Pronto: " + formatBRL(totalFinishedVal);
+
+      const totalStockVal = totalEmptyPotentialVal + totalFinishedVal;
+      const totalRec = state.receivables.reduce(function(acc, i) { return acc + i.amount; }, 0);
+      const totalPay = state.payables.reduce(function(acc, i) { return acc + i.amount; }, 0);
+      const netWorth = state.cash + totalStockVal + totalRec - totalPay;
+
+      document.getElementById("kpi-cash").textContent = formatBRL(state.cash);
+      document.getElementById("kpi-stock-total").textContent = formatBRL(totalStockVal);
+      document.getElementById("kpi-stock-breakdown").textContent = "Pronto: " + formatBRL(totalFinishedVal) + " | Vazias: " + formatBRL(totalEmptyPotentialVal);
+      document.getElementById("kpi-receivable").textContent = formatBRL(totalRec);
+      document.getElementById("kpi-receivable-count").textContent = state.receivables.length + " título(s) pendente(s)";
+      document.getElementById("kpi-payable").textContent = formatBRL(totalPay);
+      document.getElementById("kpi-payable-count").textContent = state.payables.length + " conta(s) pendente(s)";
+      document.getElementById("kpi-net-worth").textContent = formatBRL(netWorth);
+
+      document.getElementById("zap-count").textContent = state.zapLogs.length + " lançamento(s)";
+      const zapContainer = document.getElementById("zap-history");
+      if (state.zapLogs.length === 0) {
+        zapContainer.innerHTML = '<p class="py-4 text-center text-slate-400">Nenhum lançamento registrado ainda.</p>';
+      } else {
+        zapContainer.innerHTML = state.zapLogs.slice(0, 30).map(function(log) {
+          return '<div class="py-2 flex items-center justify-between gap-2">' +
+            '<div>' +
+              '<span class="inline-block w-2 h-2 rounded-full mr-1.5 ' + (log.type === "entrada" ? "bg-emerald-500" : "bg-rose-500") + '"></span>' +
+              '<span class="font-semibold text-slate-800">' + log.desc + '</span>' +
+              '<span class="text-[10px] text-slate-400 ml-1">' + log.date + '</span>' +
+            '</div>' +
+            '<span class="font-bold tabular-nums ' + (log.type === "entrada" ? "text-emerald-700" : "text-rose-600") + '">' +
+              (log.type === "entrada" ? "+" : "−") + " " + formatBRL(log.amount) +
+            '</span>' +
+          '</div>';
+        }).join("");
+      }
+
+      renderFinancialList();
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-aguas-vittoria-" + new Date().toISOString().slice(0,10) + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+
+
+    // Configuração PWA (Manifest + Service Worker em arquivo único)
+    (function setupPWA() {
+      const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><circle cx="96" cy="96" r="64" fill="#0ea5e9"/><text x="96" y="114" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="56" fill="#0f172a">AV</text></svg>';
+      const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+
+      const manifestObj = {
+        name: "Águas Vittoria — Painel Operacional & Financeiro",
+        short_name: "Águas Vittoria",
+        start_url: ".",
+        display: "standalone",
+        background_color: "#f1f5f9",
+        theme_color: "#0f172a",
+        icons: [
+          {
+            src: iconDataUrl,
+            sizes: "192x192",
+            type: "image/svg+xml",
+            purpose: "any maskable"
+          }
+        ]
+      };
+
+      const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      const manifestUrl = URL.createObjectURL(manifestBlob);
+      const manifestEl = document.getElementById("pwa-manifest-link");
+      if (manifestEl) {
+        manifestEl.setAttribute("href", manifestUrl);
+      }
+
+      if ("serviceWorker" in navigator && (window.location.protocol === "https:" || window.location.hostname === "localhost" || window.location.hostname === "127.0.0.1")) {
+        const swCode = [
+          "const CACHE_NAME = 'aguas-vittoria-pwa-v1';",
+          "self.addEventListener('install', (event) => {",
+          "  self.skipWaiting();",
+          "  event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(['./'])));",
+          "});",
+          "self.addEventListener('activate', (event) => {",
+          "  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))));",
+          "  self.clients.claim();",
+          "});",
+          "self.addEventListener('fetch', (event) => {",
+          "  if (event.request.method !== 'GET') return;",
+          "  const url = event.request.url;",
+          "  if (url.includes('supabase.co') || url.includes('bling.com.br')) return;",
+          "  event.respondWith(",
+          "    caches.match(event.request).then((cached) => cached || fetch(event.request).then((resp) => {",
+          "      const copy = resp.clone();",
+          "      caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy)).catch(() => {});",
+          "      return resp;",
+          "    }).catch(() => cached))",
+          "  );",
+          "});"
+        ].join("\n");
+
+        const swBlob = new Blob([swCode], { type: "application/javascript" });
+        const swUrl = URL.createObjectURL(swBlob);
+        navigator.serviceWorker.register(swUrl).catch(function(err) {
+          console.warn("Service Worker não registrado:", err);
+        });
+      }
+    })();
+
+    // Renderiza na hora e tenta conectar automaticamente ao abrir
+    renderAll();
+    updateStatusBadges();
+    autoConnectSupabase(false);
+  </script>
+</body>
+</html>
