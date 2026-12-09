@@ -17,20 +17,41 @@
     ::-webkit-scrollbar { width: 6px; height: 6px; }
     ::-webkit-scrollbar-track { background: #e2e8f0; }
     ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 9999px; }
+
+    #main-header {
+      transition: padding 0.2s ease, box-shadow 0.2s ease;
+    }
+    #main-header.is-compact {
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.35);
+    }
+    #main-header.is-compact #header-sub,
+    #main-header.is-compact #header-actions {
+      display: none;
+    }
+    #main-header.is-compact #header-badge {
+      width: 2rem;
+      height: 2rem;
+      font-size: 0.875rem;
+    }
+    #main-header.is-compact #header-title {
+      font-size: 0.9rem;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
 
   <!-- Header -->
-  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow">
+  <header id="main-header" class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm py-3.5">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0 flex-1">
+        <div id="header-badge" class="w-10 h-10 shrink-0 rounded-xl bg-sky-500 flex items-center justify-center font-extrabold text-slate-950 text-lg shadow transition-all">
           AV
         </div>
-        <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Águas Vittoria — Painel Operacional & Financeiro</h1>
-          <div class="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
+        <div class="min-w-0">
+          <h1 id="header-title" class="text-base sm:text-lg font-bold tracking-tight leading-tight truncate transition-all">Águas Vittoria — Painel Operacional & Financeiro</h1>
+          <div id="header-sub" class="flex items-center gap-2 text-xs text-slate-400 flex-wrap mt-0.5">
             <span>ZAP • Estoque Pronto • Garrafas Vazias • Balanço em Tempo Real</span>
             <span id="cloud-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
               Supabase: Conectando...
@@ -42,7 +63,7 @@
         </div>
       </div>
 
-      <div class="flex items-center gap-2 flex-wrap">
+      <div id="header-actions" class="flex items-center gap-2 flex-wrap">
         <button onclick="openConfigModal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-500 text-white transition shadow-sm">
           Chave / Config
         </button>
@@ -59,7 +80,7 @@
     </div>
   </header>
 
-  <!-- Modal de Configuração (Apenas se precisar ajustar a chave pública anon/publishable ou token Bling) -->
+  <!-- Modal de Configuração -->
   <div id="config-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto hidden">
     <div class="bg-white rounded-2xl max-w-lg w-full p-6 border border-slate-200 shadow-2xl space-y-4 my-8">
       <div>
@@ -106,51 +127,152 @@
     </div>
   </div>
 
+  <!-- Modal de Edição de Movimentação -->
+  <div id="edit-log-modal" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto hidden">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 border border-slate-200 shadow-2xl space-y-4 my-8">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-sky-700 bg-sky-100 px-2 py-0.5 rounded">Atualiza Banco & Cache</span>
+          <h3 class="mt-1 text-base font-extrabold text-slate-900">Editar Movimentação</h3>
+        </div>
+        <button type="button" onclick="closeEditLogModal()" class="px-2 py-1 text-xs font-bold rounded bg-slate-100 hover:bg-slate-200 text-slate-600">✕</button>
+      </div>
+
+      <input id="edit-log-index" type="hidden" />
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Tipo</label>
+          <select id="edit-log-type" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white font-semibold">
+            <option value="entrada">Entrada (+)</option>
+            <option value="saida">Saída (−)</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Descrição</label>
+          <input id="edit-log-desc" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Valor (R$)</label>
+          <input id="edit-log-amount" type="text" class="w-full px-3 py-2 rounded-lg border border-slate-300 font-mono" />
+        </div>
+
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Imagem ou Arquivo</label>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold border border-slate-300 transition">
+              Escolher / Trocar Arquivo
+              <input id="edit-log-file-input" type="file" accept="*/*" class="hidden" onchange="handleEditFileSelected(event)" />
+            </label>
+            <button type="button" onclick="clearEditLogAttachment()" class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 font-semibold border border-rose-200 transition">
+              Remover Anexo
+            </button>
+          </div>
+          <div id="edit-log-attachment-preview" class="mt-2"></div>
+        </div>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button type="button" onclick="saveEditedZapLog()" class="flex-1 py-2.5 px-4 text-xs font-extrabold bg-sky-600 hover:bg-sky-700 text-white rounded-xl shadow-sm transition">
+          Salvar e Atualizar Banco
+        </button>
+        <button type="button" onclick="closeEditLogModal()" class="py-2.5 px-3 text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl transition">
+          Cancelar
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Visualizador de Imagem -->
+  <div id="image-view-modal" class="fixed inset-0 z-50 bg-slate-950/80 flex items-center justify-center p-4 hidden" onclick="closeImageModal()">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-4 border border-slate-200 shadow-2xl space-y-3" onclick="event.stopPropagation()">
+      <div class="flex items-center justify-between">
+        <span id="image-modal-title" class="text-xs font-bold text-slate-800 truncate">Anexo</span>
+        <button type="button" onclick="closeImageModal()" class="px-2 py-1 text-xs font-bold rounded bg-slate-100 hover:bg-slate-200 text-slate-700">Fechar</button>
+      </div>
+      <img id="image-modal-img" src="" alt="Anexo" class="w-full max-h-[70vh] object-contain rounded-xl bg-slate-100" />
+    </div>
+  </div>
+
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
     <!-- Bloco ZAP acima dos demais blocos de conteúdo -->
     <section aria-label="Lançamento Rápido Padrão ZAP">
-      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-        <div class="px-5 py-3.5 bg-emerald-800 text-white flex items-center justify-between">
+      <div id="zap-card" class="bg-white rounded-2xl border-2 border-emerald-500 shadow-sm overflow-hidden flex flex-col transition-colors duration-200">
+        <div id="zap-header" class="px-5 py-3.5 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 transition-colors duration-200">
           <div>
             <h2 class="text-sm font-bold flex items-center gap-2">
               <span>Lançamento Rápido — Padrão ZAP</span>
             </h2>
-            <p class="text-[11px] text-emerald-100">Cole mensagens avulsas ou textos copiados do WhatsApp (com data, hora e nome)</p>
+            <p class="text-[11px] text-white/90">Registro rápido de entradas e saídas com suporte a imagem ou arquivo</p>
           </div>
-          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-200">
+          <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-black/25 text-white">
             Tempo Real
           </span>
         </div>
 
-        <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-emerald-50/40">
-          <div class="lg:col-span-7 space-y-3">
-            <div class="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-emerald-200/80 leading-relaxed">
-              <strong>Formatos aceitos (pode colar várias linhas ou texto copiado do chat):</strong><br>
-              <code class="text-emerald-800 font-semibold">Entrada Vimalab 950,00</code> •
-              <code class="text-rose-700 font-semibold">Saída gasolina pp 100,00</code> •
-              <code class="text-slate-700 font-semibold">[09/12/2026, 13:07:36] papoder: Saída almoço 87,00</code>
+        <div id="zap-body" class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-emerald-50/70 transition-colors duration-200">
+          <div class="lg:col-span-7 space-y-2.5">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <button type="button" id="btn-zap-entrada" onclick="setZapDirection('entrada')" class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition">
+                  + Entrada
+                </button>
+                <button type="button" id="btn-zap-saida" onclick="setZapDirection('saida')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition">
+                  − Saída
+                </button>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <label class="cursor-pointer px-3 py-1.5 rounded-lg text-xs font-bold bg-white hover:bg-slate-50 text-slate-700 border border-slate-300 transition">
+                  📎 Imagem ou Arquivo
+                  <input id="zap-file-input" type="file" accept="*/*" class="hidden" onchange="handleNewZapFileSelected(event)" />
+                </label>
+                <button type="button" id="zap-clear-file-btn" onclick="clearNewZapAttachment()" class="hidden px-2 py-1.5 rounded-lg text-xs font-bold bg-rose-100 text-rose-700 hover:bg-rose-200 transition">
+                  ✕ Anexo
+                </button>
+              </div>
             </div>
 
-            <textarea id="zap-input" rows="5" placeholder="Cole aqui as mensagens do ZAP ou texto copiado...&#10;Ex:&#10;[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00&#10;Entrada Vimalab 950,00" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600 bg-white font-mono"></textarea>
+            <div id="zap-new-attachment-preview" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-white border border-slate-200">
+              <div id="zap-new-attachment-icon" class="w-10 h-10 rounded-lg bg-slate-100 border border-slate-200 flex items-center justify-center text-sm font-bold text-slate-700 shrink-0 overflow-hidden"></div>
+              <span class="text-[11px] font-semibold text-emerald-700">Anexo pronto para salvar no banco e cache</span>
+            </div>
+
+            <textarea id="zap-input" rows="4" placeholder="Ex: Vimalab 950,00 ou gasolina pp 100,00" class="w-full text-xs p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 font-mono text-slate-900 transition-colors duration-200"></textarea>
 
             <div class="flex items-center justify-between gap-2 flex-wrap">
-              <button onclick="fillExampleZap()" class="text-xs text-emerald-700 hover:underline font-medium">
-                Testar com exemplo copiado do ZAP
+              <button type="button" onclick="fillExampleZap()" class="text-xs text-slate-700 hover:underline font-semibold">
+                Testar com exemplo do ZAP
               </button>
-              <button onclick="processZapMessages()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
+              <button type="button" id="btn-process-zap" onclick="processZapMessages()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
                 Processar Mensagens ZAP
               </button>
             </div>
           </div>
 
-          <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col">
-            <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Últimas Movimentações Financeiras</span>
-              <span id="zap-count" class="text-[11px] text-slate-500">0 lançamentos</span>
+          <div class="lg:col-span-5 space-y-3 flex flex-col">
+            <div class="bg-white rounded-xl border border-slate-200 overflow-hidden flex flex-col flex-1">
+              <div class="px-4 py-2 bg-slate-50 border-b border-slate-200 flex items-center justify-between">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Últimas Movimentações Financeiras</span>
+                <span id="zap-count" class="text-[11px] text-slate-500">0 lançamentos</span>
+              </div>
+              <div id="zap-history" class="max-h-56 overflow-y-auto divide-y divide-slate-100 px-4 py-1 text-xs flex-1">
+                <p class="py-4 text-center text-slate-400">Nenhum lançamento registrado ainda.</p>
+              </div>
             </div>
-            <div id="zap-history" class="max-h-56 overflow-y-auto divide-y divide-slate-100 px-4 py-1 text-xs flex-1">
-              <p class="py-4 text-center text-slate-400">Nenhum lançamento registrado ainda.</p>
+
+            <!-- Listinha de Lixo -->
+            <div class="bg-white rounded-xl border border-rose-200 overflow-hidden">
+              <button type="button" onclick="toggleTrashDrawer()" class="w-full px-4 py-2 bg-rose-50/80 hover:bg-rose-100/70 border-b border-rose-200/80 flex items-center justify-between text-left transition">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-rose-800">🗑 Listinha de Lixo (Excluídos)</span>
+                <span id="trash-count" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">0 itens</span>
+              </button>
+              <div id="trash-list" class="max-h-40 overflow-y-auto divide-y divide-slate-100 px-4 py-1 text-xs">
+                <p class="py-3 text-center text-slate-400">Lixeira vazia.</p>
+              </div>
             </div>
           </div>
         </div>
@@ -425,11 +547,61 @@
       return u;
     }
 
-    // Carrega URL e chave pública (anon/publishable) automaticamente sem exigir senha do DB
     let config = loadSavedConfig();
     let sbConnected = false;
     let state = loadLocalCache();
     let currentFinTab = "receivable";
+    let zapDirection = "entrada";
+    let pendingNewZapAttachment = null;
+    let editingLogAttachment = null;
+    let trashCollapsed = false;
+
+    (function setupCompactHeaderOnScroll() {
+      const header = document.getElementById("main-header");
+      if (!header) return;
+      let ticking = false;
+      function updateHeader() {
+        const compact = window.scrollY > 24;
+        header.classList.toggle("is-compact", compact);
+        ticking = false;
+      }
+      window.addEventListener("scroll", function() {
+        if (!ticking) {
+          window.requestAnimationFrame(updateHeader);
+          ticking = true;
+        }
+      }, { passive: true });
+      updateHeader();
+    })();
+
+    function setZapDirection(dir) {
+      zapDirection = dir === "saida" ? "saida" : "entrada";
+      const card = document.getElementById("zap-card");
+      const header = document.getElementById("zap-header");
+      const body = document.getElementById("zap-body");
+      const textarea = document.getElementById("zap-input");
+      const btnEntrada = document.getElementById("btn-zap-entrada");
+      const btnSaida = document.getElementById("btn-zap-saida");
+      const btnProcess = document.getElementById("btn-process-zap");
+
+      if (zapDirection === "entrada") {
+        card.className = "bg-white rounded-2xl border-2 border-emerald-500 shadow-sm overflow-hidden flex flex-col transition-colors duration-200";
+        header.className = "px-5 py-3.5 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 transition-colors duration-200";
+        body.className = "p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-emerald-50/70 transition-colors duration-200";
+        textarea.className = "w-full text-xs p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/40 focus:outline-none focus:ring-2 focus:ring-emerald-400/50 font-mono text-slate-900 transition-colors duration-200";
+        btnEntrada.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white shadow-xs transition";
+        btnSaida.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition";
+        btnProcess.className = "px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition";
+      } else {
+        card.className = "bg-white rounded-2xl border-2 border-rose-500 shadow-sm overflow-hidden flex flex-col transition-colors duration-200";
+        header.className = "px-5 py-3.5 bg-rose-800 text-white flex flex-wrap items-center justify-between gap-2 transition-colors duration-200";
+        body.className = "p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-rose-50/70 transition-colors duration-200";
+        textarea.className = "w-full text-xs p-3 rounded-xl border-2 border-rose-500 bg-rose-50/40 focus:outline-none focus:ring-2 focus:ring-rose-400/50 font-mono text-slate-900 transition-colors duration-200";
+        btnSaida.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white shadow-xs transition";
+        btnEntrada.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-white text-slate-700 border border-slate-300 hover:bg-slate-100 transition";
+        btnProcess.className = "px-4 py-2 text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white rounded-xl shadow-sm transition";
+      }
+    }
 
     function loadSavedConfig() {
       try {
@@ -472,6 +644,7 @@
         },
         products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
         zapLogs: [],
+        trash: [],
         receivables: [],
         payables: []
       };
@@ -480,7 +653,12 @@
     function loadLocalCache() {
       try {
         const raw = localStorage.getItem(LOCAL_CACHE_KEY);
-        if (raw) return JSON.parse(raw);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (!Array.isArray(parsed.trash)) parsed.trash = [];
+          if (!Array.isArray(parsed.zapLogs)) parsed.zapLogs = [];
+          return parsed;
+        }
       } catch (e) {}
       return defaultState();
     }
@@ -488,7 +666,313 @@
     function saveLocalCacheOnly() {
       try {
         localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      } catch (e) {
+        alert("Aviso: espaço de cache local cheio (arquivo muito grande). Tente um arquivo menor.");
+      }
+    }
+
+    function isImageAttachment(att) {
+      if (!att) return false;
+      const mime = String(att.type || "").toLowerCase();
+      const dataUrl = String(att.data || "");
+      return mime.indexOf("image/") === 0 || dataUrl.indexOf("data:image/") === 0;
+    }
+
+    function normalizeAttachment(item) {
+      if (!item) return null;
+      if (item.attachment && item.attachment.data) {
+        return item.attachment;
+      }
+      if (item.image) {
+        return {
+          name: item.fileName || "anexo",
+          type: "image/jpeg",
+          data: item.image
+        };
+      }
+      return null;
+    }
+
+    function readAnyFileAsAttachment(file, callback) {
+      if (!file) return;
+      if (file.type && file.type.indexOf("image/") === 0) {
+        const reader = new FileReader();
+        reader.onload = function(ev) {
+          const img = new Image();
+          img.onload = function() {
+            const maxDim = 1000;
+            let w = img.width;
+            let h = img.height;
+            if (w > maxDim || h > maxDim) {
+              if (w > h) {
+                h = Math.round((h * maxDim) / w);
+                w = maxDim;
+              } else {
+                w = Math.round((w * maxDim) / h);
+                h = maxDim;
+              }
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext("2d");
+            ctx.drawImage(img, 0, 0, w, h);
+            const dataUrl = canvas.toDataURL("image/jpeg", 0.75);
+            callback({
+              name: file.name || "imagem.jpg",
+              type: "image/jpeg",
+              data: dataUrl
+            });
+          };
+          img.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+        return;
+      }
+
+      if (file.size > 2.5 * 1024 * 1024) {
+        alert("Arquivo grande (" + (file.size / (1024 * 1024)).toFixed(1) + " MB). Recomenda-se até 2,5 MB para salvar no banco/cache.");
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        callback({
+          name: file.name || "arquivo",
+          type: file.type || "application/octet-stream",
+          data: ev.target.result
+        });
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderAttachmentPreviewBox(att, iconEl) {
+      if (!att || !att.data) return;
+      if (isImageAttachment(att)) {
+        iconEl.innerHTML = '<img src="' + att.data + '" alt="Prévia" class="w-full h-full object-cover" />';
+      } else {
+        iconEl.innerHTML = '<span>📎</span>';
+      }
+    }
+
+    function handleNewZapFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readAnyFileAsAttachment(file, function(att) {
+        pendingNewZapAttachment = att;
+        renderAttachmentPreviewBox(att, document.getElementById("zap-new-attachment-icon"));
+        document.getElementById("zap-new-attachment-preview").classList.remove("hidden");
+        document.getElementById("zap-clear-file-btn").classList.remove("hidden");
+      });
+    }
+
+    function clearNewZapAttachment() {
+      pendingNewZapAttachment = null;
+      const input = document.getElementById("zap-file-input");
+      if (input) input.value = "";
+      document.getElementById("zap-new-attachment-icon").innerHTML = "";
+      document.getElementById("zap-new-attachment-preview").classList.add("hidden");
+      document.getElementById("zap-clear-file-btn").classList.add("hidden");
+    }
+
+    function openAttachmentViewer(att, title) {
+      if (!att || !att.data) return;
+      if (isImageAttachment(att)) {
+        document.getElementById("image-modal-img").src = att.data;
+        document.getElementById("image-modal-title").textContent = title || "Imagem";
+        document.getElementById("image-view-modal").classList.remove("hidden");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = att.data;
+      a.download = att.name || "arquivo";
+      a.click();
+    }
+
+    function closeImageModal() {
+      document.getElementById("image-view-modal").classList.add("hidden");
+      document.getElementById("image-modal-img").src = "";
+    }
+
+    function openEditLogModal(index) {
+      const item = state.zapLogs[index];
+      if (!item) return;
+      document.getElementById("edit-log-index").value = String(index);
+      document.getElementById("edit-log-type").value = item.type === "saida" ? "saida" : "entrada";
+      document.getElementById("edit-log-desc").value = item.desc || "";
+      document.getElementById("edit-log-amount").value = (Number(item.amount) || 0).toFixed(2).replace(".", ",");
+      document.getElementById("edit-log-file-input").value = "";
+      editingLogAttachment = normalizeAttachment(item);
+      renderEditLogAttachmentPreview();
+      document.getElementById("edit-log-modal").classList.remove("hidden");
+    }
+
+    function closeEditLogModal() {
+      document.getElementById("edit-log-modal").classList.add("hidden");
+      editingLogAttachment = null;
+    }
+
+    function renderEditLogAttachmentPreview() {
+      const box = document.getElementById("edit-log-attachment-preview");
+      if (!editingLogAttachment || !editingLogAttachment.data) {
+        box.innerHTML = '<p class="text-[11px] text-slate-400">Nenhum anexo.</p>';
+        return;
+      }
+      const thumbHtml = isImageAttachment(editingLogAttachment)
+        ? '<img src="' + editingLogAttachment.data + '" alt="Anexo" class="w-11 h-11 rounded object-cover border border-slate-200 cursor-pointer shrink-0" onclick="openAttachmentViewer(editingLogAttachment, \'Anexo\')" />'
+        : '<button type="button" onclick="openAttachmentViewer(editingLogAttachment, \'Anexo\')" class="px-2.5 py-1.5 rounded bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs shrink-0">📎 Abrir</button>';
+
+      box.innerHTML = '<div class="flex items-center gap-2 p-2 rounded-lg bg-slate-50 border border-slate-200">' +
+        thumbHtml +
+        '<span class="text-[11px] text-emerald-700 font-semibold">Anexo pronto para salvar</span>' +
+      '</div>';
+    }
+
+    function handleEditFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      readAnyFileAsAttachment(file, function(att) {
+        editingLogAttachment = att;
+        renderEditLogAttachmentPreview();
+      });
+    }
+
+    function clearEditLogAttachment() {
+      editingLogAttachment = null;
+      const fileEl = document.getElementById("edit-log-file-input");
+      if (fileEl) fileEl.value = "";
+      renderEditLogAttachmentPreview();
+    }
+
+    function saveEditedZapLog() {
+      const idx = parseInt(document.getElementById("edit-log-index").value, 10);
+      if (isNaN(idx) || !state.zapLogs[idx]) return;
+
+      const oldItem = state.zapLogs[idx];
+      const newType = document.getElementById("edit-log-type").value === "saida" ? "saida" : "entrada";
+      const newDesc = document.getElementById("edit-log-desc").value.trim();
+      const rawAmount = document.getElementById("edit-log-amount").value.trim();
+      const newAmount = parseBrazilianNumber(rawAmount);
+
+      if (!newDesc) return alert("Informe a descrição.");
+      if (isNaN(newAmount) || newAmount <= 0) return alert("Informe um valor válido maior que zero.");
+
+      if (oldItem.type === "entrada") {
+        state.cash -= Number(oldItem.amount) || 0;
+      } else {
+        state.cash += Number(oldItem.amount) || 0;
+      }
+
+      if (newType === "entrada") {
+        state.cash += newAmount;
+      } else {
+        state.cash -= newAmount;
+      }
+
+      const updatedItem = {
+        ...oldItem,
+        type: newType,
+        desc: newDesc,
+        amount: newAmount,
+        attachment: editingLogAttachment || null,
+        image: editingLogAttachment && isImageAttachment(editingLogAttachment) ? editingLogAttachment.data : ""
+      };
+
+      state.zapLogs[idx] = updatedItem;
+      closeEditLogModal();
+      persistState({ updateZapItem: { oldItem: oldItem, newItem: updatedItem } });
+    }
+
+    function toggleTrashDrawer() {
+      trashCollapsed = !trashCollapsed;
+      const listEl = document.getElementById("trash-list");
+      if (listEl) {
+        listEl.classList.toggle("hidden", trashCollapsed);
+      }
+    }
+
+    function deleteZapLog(index) {
+      if (index < 0 || index >= state.zapLogs.length) return;
+      const item = state.zapLogs[index];
+      const tipoLabel = item.type === "entrada" ? "Entrada" : "Saída";
+      const ok = confirm(
+        "Deseja mover esta " + tipoLabel.toLowerCase() + " para a lixeira?\n\n" +
+        tipoLabel + ": " + item.desc + "\n" +
+        "Valor: " + formatBRL(item.amount) + "\n\n" +
+        "O valor será ajustado no caixa, removido do banco e o item ficará na listinha de lixo."
+      );
+      if (!ok) return;
+
+      state.zapLogs.splice(index, 1);
+      if (item.type === "entrada") {
+        state.cash -= Number(item.amount) || 0;
+      } else {
+        state.cash += Number(item.amount) || 0;
+      }
+
+      const trashedItem = {
+        ...item,
+        deletedAt: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      };
+      state.trash.unshift(trashedItem);
+
+      persistState({ deleteZapItem: item });
+    }
+
+    function restoreTrashItem(trashIndex) {
+      if (trashIndex < 0 || trashIndex >= state.trash.length) return;
+      const item = state.trash[trashIndex];
+      const tipoLabel = item.type === "entrada" ? "Entrada" : "Saída";
+      const ok = confirm(
+        "Restaurar esta " + tipoLabel.toLowerCase() + " da lixeira?\n\n" +
+        tipoLabel + ": " + item.desc + "\n" +
+        "Valor: " + formatBRL(item.amount) + "\n\n" +
+        "O item voltará para as movimentações, reajustará o caixa e será salvo no banco."
+      );
+      if (!ok) return;
+
+      state.trash.splice(trashIndex, 1);
+      if (item.type === "entrada") {
+        state.cash += Number(item.amount) || 0;
+      } else {
+        state.cash -= Number(item.amount) || 0;
+      }
+
+      const att = normalizeAttachment(item);
+      const restoredItem = {
+        id: Date.now() + Math.random(),
+        type: item.type,
+        desc: item.desc,
+        amount: Number(item.amount) || 0,
+        date: item.date || new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        attachment: att,
+        image: att && isImageAttachment(att) ? att.data : ""
+      };
+      state.zapLogs.unshift(restoredItem);
+
+      const dbRow = {
+        tipo: restoredItem.type,
+        descricao: restoredItem.desc,
+        valor: restoredItem.amount,
+        origem: "Lixeira",
+        attachment: att
+      };
+
+      persistState({ newZapItems: [dbRow] });
+    }
+
+    function permanentlyDeleteTrashItem(trashIndex) {
+      if (trashIndex < 0 || trashIndex >= state.trash.length) return;
+      const item = state.trash[trashIndex];
+      const ok = confirm(
+        "Apagar DEFINITIVAMENTE este item da lixeira?\n\n" +
+        item.desc + " — " + formatBRL(item.amount) + "\n\n" +
+        "Essa ação não pode ser desfeita."
+      );
+      if (!ok) return;
+
+      state.trash.splice(trashIndex, 1);
+      saveLocalCacheOnly();
+      renderAll();
     }
 
     function openConfigModal() {
@@ -628,12 +1112,24 @@
         });
         if (resLanc.ok) {
           const rowsLanc = await resLanc.json();
+          const localById = {};
+          (state.zapLogs || []).forEach(function(old) {
+            if (old && old.id !== undefined) localById[String(old.id)] = old;
+          });
           state.zapLogs = rowsLanc.map(function(l) {
+            const prev = localById[String(l.id)];
+            const prevAtt = normalizeAttachment(prev);
+            const cloudAtt = l.anexo_dados
+              ? { name: l.anexo_nome || "arquivo", type: l.anexo_tipo || "application/octet-stream", data: l.anexo_dados }
+              : (l.imagem_url ? { name: l.anexo_nome || "imagem.jpg", type: "image/jpeg", data: l.imagem_url } : null);
+            const finalAtt = cloudAtt || prevAtt;
             return {
               id: l.id,
               type: l.tipo,
               desc: l.descricao,
               amount: Number(l.valor) || 0,
+              attachment: finalAtt,
+              image: finalAtt && isImageAttachment(finalAtt) ? finalAtt.data : "",
               date: new Date(l.created_at).toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
             };
           });
@@ -806,6 +1302,59 @@
       }
     }
 
+    function buildDbAttachmentFields(att) {
+      if (!att || !att.data) return {};
+      return {
+        anexo_nome: att.name || "arquivo",
+        anexo_tipo: att.type || "application/octet-stream",
+        anexo_dados: att.data,
+        imagem_url: isImageAttachment(att) ? att.data : null
+      };
+    }
+
+    async function postZapItemsToSupabase(items) {
+      if (!items || items.length === 0) return null;
+      const fullRows = items.map(function(it) {
+        const att = it.attachment || (it.image ? { name: "imagem.jpg", type: "image/jpeg", data: it.image } : null);
+        const copy = {
+          tipo: it.tipo,
+          descricao: it.descricao,
+          valor: it.valor,
+          origem: it.origem || "ZAP",
+          mensagem_original: it.mensagem_original || null
+        };
+        return { ...copy, ...buildDbAttachmentFields(att) };
+      });
+
+      let res = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros", {
+        method: "POST",
+        headers: sbHeaders(),
+        body: JSON.stringify(fullRows)
+      });
+
+      if (!res.ok) {
+        const basicRows = fullRows.map(function(row) {
+          return {
+            tipo: row.tipo,
+            descricao: row.descricao,
+            valor: row.valor,
+            origem: row.origem,
+            mensagem_original: row.mensagem_original
+          };
+        });
+        res = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros", {
+          method: "POST",
+          headers: sbHeaders(),
+          body: JSON.stringify(basicRows)
+        });
+      }
+
+      if (res.ok) {
+        return await res.json();
+      }
+      return null;
+    }
+
     async function persistState(options) {
       options = options || {};
       saveLocalCacheOnly();
@@ -876,10 +1425,72 @@
         }
 
         if (options.newZapItems && options.newZapItems.length > 0) {
-          await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros", {
-            method: "POST",
-            headers: sbHeaders(),
-            body: JSON.stringify(options.newZapItems)
+          const createdRows = await postZapItemsToSupabase(options.newZapItems);
+          if (Array.isArray(createdRows) && createdRows.length === options.newZapItems.length) {
+            for (let i = 0; i < createdRows.length; i++) {
+              if (state.zapLogs[i] && createdRows[i].id !== undefined) {
+                state.zapLogs[i].id = createdRows[i].id;
+              }
+            }
+            saveLocalCacheOnly();
+            renderAll();
+          }
+        }
+
+        if (options.updateZapItem) {
+          const { oldItem, newItem } = options.updateZapItem;
+          const isDbId = typeof oldItem.id === "number" && Number.isInteger(oldItem.id) && oldItem.id > 0 && oldItem.id < 1e12;
+          const att = normalizeAttachment(newItem);
+          const payload = {
+            tipo: newItem.type,
+            descricao: newItem.desc,
+            valor: newItem.amount,
+            ...buildDbAttachmentFields(att)
+          };
+
+          if (isDbId) {
+            let patchRes = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros?id=eq." + encodeURIComponent(oldItem.id), {
+              method: "PATCH",
+              headers: sbHeaders(),
+              body: JSON.stringify(payload)
+            });
+            if (!patchRes.ok) {
+              patchRes = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros?id=eq." + encodeURIComponent(oldItem.id), {
+                method: "PATCH",
+                headers: sbHeaders(),
+                body: JSON.stringify({
+                  tipo: newItem.type,
+                  descricao: newItem.desc,
+                  valor: newItem.amount
+                })
+              });
+            }
+          } else {
+            await postZapItemsToSupabase([{
+              tipo: newItem.type,
+              descricao: newItem.desc,
+              valor: newItem.amount,
+              origem: "Edicao",
+              attachment: att
+            }]);
+          }
+        }
+
+        if (options.deleteZapItem) {
+          const del = options.deleteZapItem;
+          const isDbId = typeof del.id === "number" && Number.isInteger(del.id) && del.id > 0 && del.id < 1e12;
+          let url = config.sbUrl + "/rest/v1/lancamentos_financeiros?";
+          if (isDbId) {
+            url += "id=eq." + encodeURIComponent(del.id);
+          } else {
+            url += "tipo=eq." + encodeURIComponent(del.type) +
+              "&descricao=eq." + encodeURIComponent(del.desc) +
+              "&valor=eq." + encodeURIComponent(del.amount) +
+              "&order=created_at.desc&limit=1";
+          }
+          await fetch(url, {
+            method: "DELETE",
+            headers: sbHeaders()
           });
         }
 
@@ -1016,64 +1627,79 @@
 
     function cleanCopiedZapLine(line) {
       let s = String(line || "").trim();
-      // Remove prefixos comuns de cópia/exportação do WhatsApp:
-      // Ex: "[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00"
       s = s.replace(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}(?:,\s*|\s+)\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?[^:\n]+:\s*/i, "");
-      // Remove "nome: " inicial caso haja apenas remetente
       if (!/^(entrada|sa[ií]da)\b/i.test(s) && /^[^:\n]{1,35}:\s*(entrada|sa[ií]da)\b/i.test(s)) {
         s = s.replace(/^[^:\n]{1,35}:\s*/i, "");
       }
-      // Remove horário solto no final da linha
       s = s.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/, "").trim();
       return s;
     }
 
+    function parseZapLine(line) {
+      const cleanLine = cleanCopiedZapLine(line);
+      const prefixedMatch = cleanLine.match(/^(entrada|sa[ií]da)\s+(.+?)\s+([\d.,]+)$/i);
+      if (prefixedMatch) {
+        const typeRaw = prefixedMatch[1].toLowerCase();
+        const isEntry = typeRaw.indexOf("entrada") === 0;
+        const desc = prefixedMatch[2].trim();
+        const amount = parseBrazilianNumber(prefixedMatch[3]);
+        if (!desc || isNaN(amount) || amount <= 0) return null;
+        return { isEntry: isEntry, desc: desc, amount: amount };
+      }
+
+      const plainMatch = cleanLine.match(/^(.+?)\s+([\d.,]+)$/);
+      if (plainMatch) {
+        const desc = plainMatch[1].trim();
+        const amount = parseBrazilianNumber(plainMatch[2]);
+        if (!desc || isNaN(amount) || amount <= 0) return null;
+        return { isEntry: zapDirection === "entrada", desc: desc, amount: amount };
+      }
+
+      return null;
+    }
+
     function processZapMessages() {
       const raw = document.getElementById("zap-input").value.trim();
-      if (!raw) return alert("Cole pelo menos uma mensagem no formato 'Entrada Nome 0,00' ou 'Saída Motivo 0,00'.");
+      if (!raw) return alert("Cole ou escreva pelo menos uma linha com o nome e o valor.");
 
       const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      const attached = pendingNewZapAttachment || null;
       let processed = 0;
       let errors = [];
       let newDbRows = [];
 
-      lines.forEach(function(line) {
-        const cleanLine = cleanCopiedZapLine(line);
-        const match = cleanLine.match(/^(entrada|sa[ií]da)\s+(.+?)\s+([\d.,]+)$/i);
-        if (!match) {
-          errors.push(line);
-          return;
-        }
-        const typeRaw = match[1].toLowerCase();
-        const isEntry = typeRaw.indexOf("entrada") === 0;
-        const desc = match[2].trim();
-        const amount = parseBrazilianNumber(match[3]);
-
-        if (isNaN(amount) || amount <= 0) {
+      lines.forEach(function(line, idx) {
+        const parsed = parseZapLine(line);
+        if (!parsed) {
           errors.push(line);
           return;
         }
 
-        if (isEntry) {
-          state.cash += amount;
+        if (parsed.isEntry) {
+          state.cash += parsed.amount;
         } else {
-          state.cash -= amount;
+          state.cash -= parsed.amount;
         }
+
+        const itemAtt = idx === 0 ? attached : null;
 
         state.zapLogs.unshift({
           id: Date.now() + Math.random(),
-          type: isEntry ? "entrada" : "saida",
-          desc: desc,
-          amount: amount,
+          type: parsed.isEntry ? "entrada" : "saida",
+          desc: parsed.desc,
+          amount: parsed.amount,
+          attachment: itemAtt,
+          image: itemAtt && isImageAttachment(itemAtt) ? itemAtt.data : "",
           date: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
         });
 
         newDbRows.push({
-          tipo: isEntry ? "entrada" : "saida",
-          descricao: desc,
-          valor: amount,
+          tipo: parsed.isEntry ? "entrada" : "saida",
+          descricao: parsed.desc,
+          valor: parsed.amount,
           origem: "ZAP",
-          mensagem_original: line
+          mensagem_original: line,
+          attachment: itemAtt
         });
 
         processed++;
@@ -1081,6 +1707,7 @@
 
       if (processed > 0) {
         document.getElementById("zap-input").value = "";
+        clearNewZapAttachment();
         persistState({ newZapItems: newDbRows });
       }
 
@@ -1091,13 +1718,9 @@
 
     function fillExampleZap() {
       document.getElementById("zap-input").value = [
-        "[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00",
-        "",
-        "[09/12/2026, 13:07:36] papoder: Saída almoço 87,00",
-        "",
-        "[09/12/2026, 13:54:51] papoder: Saída gnv 67,22",
-        "",
-        "[09/12/2026, 14:06:29] papoder: Saída gasolina 100,00"
+        "Vimalab 950,00",
+        "Auto sales 1.418,00",
+        "[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00"
       ].join("\n");
     }
 
@@ -1225,6 +1848,43 @@
       }).join("");
     }
 
+    function renderAttachmentBadge(att, collectionName, idx) {
+      if (!att || !att.data) return "";
+      if (isImageAttachment(att)) {
+        return '<img src="' + att.data + '" alt="" onclick="openAttachmentViewer(state.' + collectionName + '[' + idx + '].attachment || {data: state.' + collectionName + '[' + idx + '].image, type: \'image/jpeg\'}, \'Anexo\')" class="w-6 h-6 rounded object-cover border border-slate-200 cursor-pointer shrink-0" title="Ver imagem" />';
+      }
+      return '<button type="button" onclick="openAttachmentViewer(state.' + collectionName + '[' + idx + '].attachment, \'Anexo\')" title="Baixar arquivo" class="w-6 h-6 text-[11px] font-bold rounded bg-sky-100 hover:bg-sky-200 text-sky-800 flex items-center justify-center shrink-0">📎</button>';
+    }
+
+    function renderTrashList() {
+      const list = Array.isArray(state.trash) ? state.trash : [];
+      document.getElementById("trash-count").textContent = list.length + " item(ns)";
+      const container = document.getElementById("trash-list");
+      if (!container) return;
+
+      if (list.length === 0) {
+        container.innerHTML = '<p class="py-3 text-center text-slate-400">Lixeira vazia.</p>';
+        return;
+      }
+
+      container.innerHTML = list.slice(0, 30).map(function(item, idx) {
+        const att = normalizeAttachment(item);
+        const attHtml = renderAttachmentBadge(att, "trash", idx);
+        return '<div class="py-2 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0 flex items-center gap-1.5">' +
+            attHtml +
+            '<span class="font-semibold text-slate-700 line-through truncate">' + item.desc + '</span>' +
+            '<span class="text-[10px] text-slate-400 ml-1 shrink-0">' + (item.deletedAt || item.date || "") + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<span class="font-bold text-slate-500 tabular-nums">' + formatBRL(item.amount) + '</span>' +
+            '<button type="button" onclick="restoreTrashItem(' + idx + ')" title="Restaurar" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 hover:bg-emerald-200 text-emerald-800 transition">Restaurar</button>' +
+            '<button type="button" onclick="permanentlyDeleteTrashItem(' + idx + ')" title="Apagar de vez" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 hover:bg-rose-200 text-rose-700 transition">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
     function renderAll() {
       const q5 = state.emptyBottles["5L"].qty;
       const avgSale5 = getBottleAvgSalePrice("5L");
@@ -1305,20 +1965,30 @@
       if (state.zapLogs.length === 0) {
         zapContainer.innerHTML = '<p class="py-4 text-center text-slate-400">Nenhum lançamento registrado ainda.</p>';
       } else {
-        zapContainer.innerHTML = state.zapLogs.slice(0, 30).map(function(log) {
+        zapContainer.innerHTML = state.zapLogs.slice(0, 30).map(function(log, idx) {
+          const att = normalizeAttachment(log);
+          const attHtml = renderAttachmentBadge(att, "zapLogs", idx);
           return '<div class="py-2 flex items-center justify-between gap-2">' +
-            '<div>' +
-              '<span class="inline-block w-2 h-2 rounded-full mr-1.5 ' + (log.type === "entrada" ? "bg-emerald-500" : "bg-rose-500") + '"></span>' +
-              '<span class="font-semibold text-slate-800">' + log.desc + '</span>' +
-              '<span class="text-[10px] text-slate-400 ml-1">' + log.date + '</span>' +
+            '<div class="min-w-0 flex items-center gap-1.5">' +
+              attHtml +
+              '<div class="min-w-0">' +
+                '<span class="inline-block w-2 h-2 rounded-full mr-1 ' + (log.type === "entrada" ? "bg-emerald-500" : "bg-rose-500") + '"></span>' +
+                '<span class="font-semibold text-slate-800">' + log.desc + '</span>' +
+                '<span class="text-[10px] text-slate-400 ml-1">' + log.date + '</span>' +
+              '</div>' +
             '</div>' +
-            '<span class="font-bold tabular-nums ' + (log.type === "entrada" ? "text-emerald-700" : "text-rose-600") + '">' +
-              (log.type === "entrada" ? "+" : "−") + " " + formatBRL(log.amount) +
-            '</span>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<span class="font-bold tabular-nums ' + (log.type === "entrada" ? "text-emerald-700" : "text-rose-600") + '">' +
+                (log.type === "entrada" ? "+" : "−") + " " + formatBRL(log.amount) +
+              '</span>' +
+              '<button type="button" onclick="openEditLogModal(' + idx + ')" title="Editar lançamento" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-sky-50 hover:bg-sky-100 text-sky-700 transition">✎</button>' +
+              '<button type="button" onclick="deleteZapLog(' + idx + ')" title="Mover para lixeira" class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700 transition">✕</button>' +
+            '</div>' +
           '</div>';
         }).join("");
       }
 
+      renderTrashList();
       renderFinancialList();
     }
 
@@ -1332,7 +2002,6 @@
       URL.revokeObjectURL(url);
     }
 
-    // Configuração PWA (Manifest + Service Worker em arquivo único)
     (function setupPWA() {
       const iconSvg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192"><rect width="192" height="192" rx="36" fill="#0f172a"/><circle cx="96" cy="96" r="64" fill="#0ea5e9"/><text x="96" y="114" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-weight="800" font-size="56" fill="#0f172a">AV</text></svg>';
       const iconDataUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
@@ -1394,7 +2063,7 @@
       }
     })();
 
-    // Renderiza na hora e tenta conectar automaticamente ao abrir
+    setZapDirection("entrada");
     renderAll();
     updateStatusBadges();
     autoConnectSupabase(false);
