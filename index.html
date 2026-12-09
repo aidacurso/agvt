@@ -116,7 +116,7 @@
             <h2 class="text-sm font-bold flex items-center gap-2">
               <span>Lançamento Rápido — Padrão ZAP</span>
             </h2>
-            <p class="text-[11px] text-emerald-100">Cole uma ou várias linhas direto do seu grupo do WhatsApp</p>
+            <p class="text-[11px] text-emerald-100">Cole mensagens avulsas ou textos copiados do WhatsApp (com data, hora e nome)</p>
           </div>
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-950/60 text-emerald-200">
             Tempo Real
@@ -126,17 +126,17 @@
         <div class="p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 bg-emerald-50/40">
           <div class="lg:col-span-7 space-y-3">
             <div class="text-[11px] text-slate-600 bg-white p-2.5 rounded-xl border border-emerald-200/80 leading-relaxed">
-              <strong>Formato aceito (pode colar várias linhas de uma vez):</strong><br>
-              <code class="text-emerald-800 font-semibold">Entrada Vimalab 950,00</code><br>
-              <code class="text-emerald-800 font-semibold">Entrada Auto sales 1.418,00</code><br>
-              <code class="text-rose-700 font-semibold">Saída manutenção 20,00</code>
+              <strong>Formatos aceitos (pode colar várias linhas ou texto copiado do chat):</strong><br>
+              <code class="text-emerald-800 font-semibold">Entrada Vimalab 950,00</code> •
+              <code class="text-rose-700 font-semibold">Saída gasolina pp 100,00</code> •
+              <code class="text-slate-700 font-semibold">[09/12/2026, 13:07:36] papoder: Saída almoço 87,00</code>
             </div>
 
-            <textarea id="zap-input" rows="4" placeholder="Cole aqui as mensagens do ZAP...&#10;Ex:&#10;Entrada Vimalab 950,00&#10;Saída manutenção 20,00" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600 bg-white font-mono"></textarea>
+            <textarea id="zap-input" rows="5" placeholder="Cole aqui as mensagens do ZAP ou texto copiado...&#10;Ex:&#10;[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00&#10;Entrada Vimalab 950,00" class="w-full text-xs p-3 rounded-xl border border-slate-300 focus:outline-none focus:border-emerald-600 bg-white font-mono"></textarea>
 
-            <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
               <button onclick="fillExampleZap()" class="text-xs text-emerald-700 hover:underline font-medium">
-                Testar com exemplo do print
+                Testar com exemplo copiado do ZAP
               </button>
               <button onclick="processZapMessages()" class="px-4 py-2 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-sm transition">
                 Processar Mensagens ZAP
@@ -1014,6 +1014,20 @@
       return parseFloat(str);
     }
 
+    function cleanCopiedZapLine(line) {
+      let s = String(line || "").trim();
+      // Remove prefixos comuns de cópia/exportação do WhatsApp:
+      // Ex: "[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00"
+      s = s.replace(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}(?:,\s*|\s+)\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?[^:\n]+:\s*/i, "");
+      // Remove "nome: " inicial caso haja apenas remetente
+      if (!/^(entrada|sa[ií]da)\b/i.test(s) && /^[^:\n]{1,35}:\s*(entrada|sa[ií]da)\b/i.test(s)) {
+        s = s.replace(/^[^:\n]{1,35}:\s*/i, "");
+      }
+      // Remove horário solto no final da linha
+      s = s.replace(/\s+\d{1,2}:\d{2}(?::\d{2})?\s*$/, "").trim();
+      return s;
+    }
+
     function processZapMessages() {
       const raw = document.getElementById("zap-input").value.trim();
       if (!raw) return alert("Cole pelo menos uma mensagem no formato 'Entrada Nome 0,00' ou 'Saída Motivo 0,00'.");
@@ -1024,7 +1038,7 @@
       let newDbRows = [];
 
       lines.forEach(function(line) {
-        const cleanLine = line.replace(/\s+\d{1,2}:\d{2}\s*$/, "").trim();
+        const cleanLine = cleanCopiedZapLine(line);
         const match = cleanLine.match(/^(entrada|sa[ií]da)\s+(.+?)\s+([\d.,]+)$/i);
         if (!match) {
           errors.push(line);
@@ -1077,12 +1091,13 @@
 
     function fillExampleZap() {
       document.getElementById("zap-input").value = [
-        "Saída manutenção 20,00",
-        "Entrada Vimalab 950,00",
-        "Entrada Auto sales 1.418,00",
-        "Entrada Divicar 964,00",
-        "Entrada Vaimed 300,00",
-        "Entrada cir capixaba 540,00"
+        "[09/12/2026, 09:36:52] papoder: Saída gasolina pp 100,00",
+        "",
+        "[09/12/2026, 13:07:36] papoder: Saída almoço 87,00",
+        "",
+        "[09/12/2026, 13:54:51] papoder: Saída gnv 67,22",
+        "",
+        "[09/12/2026, 14:06:29] papoder: Saída gasolina 100,00"
       ].join("\n");
     }
 
