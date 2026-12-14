@@ -253,4 +253,1278 @@
             <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Caixa Disponível</span>
             <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-medium">Ativo</span>
           </div>
-          <div id="kpi-cash" class="mt-2 text-2xl font-extrabold text
+          <div id="kpi-cash" class="mt-2 text-2xl font-extrabold text-slate-900 tabular-nums">R$ 0,00</div>
+          <div class="mt-2 flex items-center gap-1.5">
+            <input id="input-initial-cash" type="number" step="0.01" placeholder="Saldo inicial R$" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 focus:outline-none focus:border-sky-500" />
+            <button type="button" onclick="setInitialCash()" class="px-2.5 py-1.5 text-xs font-semibold bg-slate-800 text-white rounded-lg hover:bg-slate-700">Salvar</button>
+          </div>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Valor Estoque</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-sky-50 text-sky-700 font-medium">Potencial</span>
+          </div>
+          <div id="kpi-stock-total" class="mt-2 text-2xl font-extrabold text-sky-700 tabular-nums">R$ 0,00</div>
+          <p id="kpi-stock-breakdown" class="mt-1.5 text-[11px] text-slate-500 leading-snug">
+            Pronto: R$ 0,00 | Vazias: R$ 0,00
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">A Receber</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 font-medium">Direitos</span>
+          </div>
+          <div id="kpi-receivable" class="mt-2 text-2xl font-extrabold text-indigo-700 tabular-nums">R$ 0,00</div>
+          <p id="kpi-receivable-count" class="mt-1.5 text-[11px] text-slate-500">0 títulos pendentes</p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">A Pagar</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-medium">Passivo</span>
+          </div>
+          <div id="kpi-payable" class="mt-2 text-2xl font-extrabold text-rose-600 tabular-nums">R$ 0,00</div>
+          <p id="kpi-payable-count" class="mt-1.5 text-[11px] text-slate-500">0 contas pendentes</p>
+        </div>
+
+        <div class="bg-slate-900 text-white rounded-2xl p-4 border border-slate-800 shadow-md">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold uppercase tracking-wider text-sky-400">Balanço Líquido</span>
+          </div>
+          <div id="kpi-net-worth" class="mt-2 text-2xl font-extrabold text-white tabular-nums">R$ 0,00</div>
+          <p class="mt-1.5 text-[11px] text-slate-400 leading-snug">
+            Caixa + Estoque + Receber − Pagar
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+      <!-- Coluna Esquerda -->
+      <div class="lg:col-span-7 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Garrafas Vazias, Envase e Estoque Cheio</h2>
+              <p class="text-xs text-slate-500">Preço médio fixo. Selecione o produto produzido para descontar as vazias e somar no estoque.</p>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <button type="button" onclick="openStockedProductsModal()" class="px-3 py-1.5 text-xs font-bold rounded-lg bg-sky-600 hover:bg-sky-700 text-white transition shadow-xs">
+                Itens em Estoque (<span id="stocked-count-badge">0</span>)
+              </button>
+              <span id="empty-bottles-total-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-sky-900 tabular-nums">
+                Potencial Vazias: R$ 0,00
+              </span>
+            </div>
+          </div>
+
+          <div class="p-5 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-bold text-sky-700 bg-sky-100 px-2 py-0.5 rounded">G5LTV</span>
+                    <h3 class="mt-1 font-bold text-slate-900 text-sm">Garrafa 5L Vazia</h3>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] font-semibold uppercase text-sky-700 block">Média Venda (Fixa)</span>
+                    <span id="avg-sale-5l" class="text-sm font-extrabold text-sky-700 tabular-nums">R$ 8,56</span>
+                  </div>
+                </div>
+
+                <div class="flex items-baseline justify-between pt-2 border-t border-slate-200/80">
+                  <div>
+                    <span class="text-xs text-slate-500 block">Vazias Disponíveis</span>
+                    <span id="qty-empty-5l" class="text-xl font-extrabold text-slate-900 tabular-nums">1.512 un</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-slate-500 block">Potencial</span>
+                    <span id="val-empty-5l" class="text-base font-extrabold text-emerald-700 tabular-nums">R$ 0,00</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 pt-1">
+                  <input id="add-empty-5l" type="number" placeholder="Qtd vazias" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                  <button type="button" onclick="adjustEmptyBottle('5L', 1)" class="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">+ Vazias</button>
+                  <button type="button" onclick="adjustEmptyBottle('5L', -1)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg">- Vazias</button>
+                </div>
+              </div>
+
+              <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 space-y-3">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <span class="text-xs font-bold text-teal-700 bg-teal-100 px-2 py-0.5 rounded">G1LV</span>
+                    <h3 class="mt-1 font-bold text-slate-900 text-sm">Garrafa 1L Vazia</h3>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-[10px] font-semibold uppercase text-teal-700 block">Média Venda (Fixa)</span>
+                    <span id="avg-sale-1l" class="text-sm font-extrabold text-teal-700 tabular-nums">R$ 2,18</span>
+                  </div>
+                </div>
+
+                <div class="flex items-baseline justify-between pt-2 border-t border-slate-200/80">
+                  <div>
+                    <span class="text-xs text-slate-500 block">Vazias Disponíveis</span>
+                    <span id="qty-empty-1l" class="text-xl font-extrabold text-slate-900 tabular-nums">14.900 un</span>
+                  </div>
+                  <div class="text-right">
+                    <span class="text-xs text-slate-500 block">Potencial</span>
+                    <span id="val-empty-1l" class="text-base font-extrabold text-emerald-700 tabular-nums">R$ 0,00</span>
+                  </div>
+                </div>
+
+                <div class="flex items-center gap-1.5 pt-1">
+                  <input id="add-empty-1l" type="number" placeholder="Qtd vazias" class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+                  <button type="button" onclick="adjustEmptyBottle('1L', 1)" class="px-2.5 py-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg">+ Vazias</button>
+                  <button type="button" onclick="adjustEmptyBottle('1L', -1)" class="px-2.5 py-1.5 text-xs font-bold bg-slate-200 hover:bg-slate-300 text-slate-800 rounded-lg">- Vazias</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-sky-200 bg-sky-50/40 space-y-3">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-xs font-bold text-sky-900">Registrar Produção / Estoque de Garrafas Cheias</span>
+                <span id="empty-available-hint" class="text-[11px] font-semibold text-sky-800"></span>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-end">
+                <div class="sm:col-span-6">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Produto Produzido</label>
+                  <select id="mov-product" onchange="updateEmptyAvailableHint()" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white font-medium"></select>
+                </div>
+                <div class="sm:col-span-2">
+                  <label class="block text-[11px] font-bold text-slate-700 mb-1">Qtd</label>
+                  <input id="mov-qty" type="number" min="1" placeholder="100" class="w-full text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+                </div>
+                <div class="sm:col-span-4 flex gap-2">
+                  <button type="button" onclick="handleProduction()" class="flex-1 py-2 px-3 text-xs font-bold bg-sky-600 hover:bg-sky-700 text-white rounded-lg transition">
+                    + Produzir
+                  </button>
+                  <button type="button" onclick="handleFinishedExit()" class="py-2 px-3 text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white rounded-lg transition">
+                    − Saída
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Produtos em Estoque</span>
+                <span id="finished-stock-badge" class="text-xs font-bold text-slate-800 tabular-nums">Total Pronto: R$ 0,00</span>
+              </div>
+              <div id="stocked-products-inline" class="divide-y divide-slate-100 border border-slate-200 rounded-xl px-3.5 text-xs bg-white">
+                <p class="py-4 text-center text-slate-400">Nenhum produto com saldo em estoque no momento.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção: Último Valor Cobrado por Empresa e Produto (Direto do Supabase) -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="px-5 py-4 border-b border-slate-100 bg-slate-50/70 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Último Valor Cobrado por Empresa e Produto</h2>
+              <p class="text-xs text-slate-500">Sincronizado com o banco (<span id="company-prices-count">0</span> registros).</p>
+            </div>
+            <input id="company-search-input" type="text" oninput="renderCompanyPricesTable()" placeholder="Buscar empresa..." class="w-full sm:w-64 text-xs px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 text-xs">
+              <input id="last-price-company" type="text" placeholder="Empresa" class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-300" />
+              <select id="last-price-product" class="sm:col-span-4 px-2.5 py-2 rounded-lg border border-slate-300 bg-white"></select>
+              <input id="last-price-value" type="number" step="0.01" placeholder="Valor R$" class="sm:col-span-2 px-2.5 py-2 rounded-lg border border-slate-300" />
+              <button type="button" onclick="saveCompanyLastPrice()" class="sm:col-span-2 py-2 px-3 font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg">
+                Salvar
+              </button>
+            </div>
+
+            <div class="overflow-x-auto border border-slate-200 rounded-xl max-h-96 overflow-y-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead class="sticky top-0 bg-slate-50">
+                  <tr class="border-b border-slate-200 text-[11px] font-bold uppercase text-slate-500">
+                    <th class="py-2.5 px-3">Empresa</th>
+                    <th class="py-2.5 px-3">Produto</th>
+                    <th class="py-2.5 px-3 text-right">Último Valor</th>
+                    <th class="py-2.5 px-3 text-right">Atualizado em</th>
+                  </tr>
+                </thead>
+                <tbody id="company-prices-tbody" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Coluna Direita -->
+      <div class="lg:col-span-5 space-y-6">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="border-b border-slate-200 flex">
+            <button type="button" id="tab-receivable" onclick="switchFinTab('receivable')" class="flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 bg-indigo-50/40">
+              Contas a Receber
+            </button>
+            <button type="button" id="tab-payable" onclick="switchFinTab('payable')" class="flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700">
+              Contas a Pagar
+            </button>
+          </div>
+
+          <div class="p-4 space-y-3">
+            <div class="grid grid-cols-12 gap-2">
+              <input id="fin-desc" type="text" placeholder="Cliente ou Fornecedor" class="col-span-12 sm:col-span-5 text-xs px-2.5 py-2 rounded-lg border border-slate-300" />
+              <input id="fin-date" type="date" title="Data de recebimento / vencimento" class="col-span-6 sm:col-span-3 text-xs px-2 py-2 rounded-lg border border-slate-300 bg-white" />
+              <input id="fin-val" type="number" step="0.01" placeholder="Valor R$" class="col-span-6 sm:col-span-2 text-xs px-2 py-2 rounded-lg border border-slate-300" />
+              <button type="button" onclick="addFinancialTitle()" class="col-span-12 sm:col-span-2 py-2 text-xs font-bold bg-slate-900 hover:bg-slate-800 text-white rounded-lg">
+                + Add
+              </button>
+            </div>
+
+            <div id="fin-list" class="max-h-80 overflow-y-auto divide-y divide-slate-100 text-xs"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const INITIAL_PRODUCTS = [
+      { code: "ADESTI5LT", name: "ÁGUA DESTILADA 5L", stock: 0, avgPrice: 8.56, histWeight: 37266, bottle: "5L" },
+      { code: "ADESTI1LT", name: "ÁGUA DESTILADA 1L", stock: 0, avgPrice: 3.18, histWeight: 21650, bottle: "1L" },
+      { code: "ABDESMI5LT", name: "ÁGUA BI-DESMINERALIZADA 5L", stock: 0, avgPrice: 7.45, histWeight: 9461, bottle: "5L" },
+      { code: "ABDESMI1LT", name: "ÁGUA BI DESMINERALIZADA 1L", stock: 0, avgPrice: 1.88, histWeight: 93669, bottle: "1L" },
+      { code: "ABDESTI5LT", name: "ÁGUA BI-DESTILADA 5L", stock: 0, avgPrice: 10.69, histWeight: 401, bottle: "5L" },
+      { code: "ADEIO5LT", name: "ÁGUA DEIONIZADA 5L", stock: 0, avgPrice: 13.43, histWeight: 313, bottle: "5L" },
+      { code: "FRR 5LT", name: "FLUIDO PARA RADIADORES ROSA 5LT", stock: 0, avgPrice: 13.13, histWeight: 806, bottle: "5L" },
+      { code: "FRR 1LT", name: "FLUIDO PARA RADIADORES ROSA 1L", stock: 0, avgPrice: 2.67, histWeight: 13464, bottle: "1L" },
+      { code: "FRV 1LT", name: "FLUIDO PARA RADIADORES VERDE 1L", stock: 0, avgPrice: 3.50, histWeight: 15, bottle: "1L" },
+      { code: "ABD1LGRANEL", name: "ÁGUA BI-DESMINERALIZADA GRANEL (L)", stock: 0, avgPrice: 1.86, histWeight: 7500, bottle: "none" },
+      { code: "AGGL", name: "ÁGUA DESTILADA GRANEL (L)", stock: 0, avgPrice: 2.40, histWeight: 2000, bottle: "none" },
+      { code: "ADEIOL", name: "ÁGUA DEIONIZADA GRANEL (L)", stock: 0, avgPrice: 3.41, histWeight: 220, bottle: "none" },
+      { code: "AGB1000", name: "ÁGUA BI-DESMINERALIZADA IBC 1000L", stock: 0, avgPrice: 2750.00, histWeight: 4, bottle: "none" },
+      { code: "ADEIO1000", name: "ÁGUA DEIONIZADA 1000L (SEM IBC)", stock: 0, avgPrice: 1200.00, histWeight: 1, bottle: "none" }
+    ];
+
+    const LOCAL_CACHE_KEY = "aguas_vittoria_local_cache_v10";
+    const SAVED_CONFIG_KEY = "aguas_vittoria_sb_config_v10";
+    const DEFAULT_SB_URL = "https://dlyymhygokukdjtskhwa.supabase.co";
+
+    function todayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return y + "-" + m + "-" + d;
+    }
+
+    function normalizeSupabaseUrl(rawUrl) {
+      let u = (rawUrl || DEFAULT_SB_URL).trim();
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      u = u.replace(/^(https?:\/\/)db\./i, "$1").replace(/\/rest\/v1.*$/i, "").replace(/\/+$/, "");
+      return u;
+    }
+
+    function loadSavedConfig() {
+      try {
+        const raw = localStorage.getItem(SAVED_CONFIG_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          return { sbUrl: normalizeSupabaseUrl(p.sbUrl), sbKey: p.sbKey || "" };
+        }
+      } catch (e) {}
+      return { sbUrl: DEFAULT_SB_URL, sbKey: "" };
+    }
+
+    function saveConfig() {
+      try { localStorage.setItem(SAVED_CONFIG_KEY, JSON.stringify(config)); } catch (e) {}
+    }
+
+    function defaultState() {
+      return {
+        cash: 0,
+        emptyBottles: {
+          "5L": { qty: 1512, cost: 2.33 },
+          "1L": { qty: 14900, cost: 0.98 }
+        },
+        products: JSON.parse(JSON.stringify(INITIAL_PRODUCTS)),
+        logs: [],
+        trash: [],
+        receivables: [],
+        payables: [],
+        companyPrices: []
+      };
+    }
+
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          const def = defaultState();
+          return {
+            ...def,
+            ...parsed,
+            logs: Array.isArray(parsed.logs) ? parsed.logs : [],
+            trash: Array.isArray(parsed.trash) ? parsed.trash : [],
+            receivables: Array.isArray(parsed.receivables) ? parsed.receivables : [],
+            payables: Array.isArray(parsed.payables) ? parsed.payables : [],
+            companyPrices: Array.isArray(parsed.companyPrices) ? parsed.companyPrices : []
+          };
+        }
+      } catch (e) {}
+      return defaultState();
+    }
+
+    function saveLocalCacheOnly() {
+      try { localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let config = loadSavedConfig();
+    let sbConnected = false;
+    let state = loadLocalCache();
+    let currentFinTab = "receivable";
+    let entryDirection = "entrada";
+    let pendingAttachment = null;
+
+    (function setupCompactHeaderOnScroll() {
+      const header = document.getElementById("main-header");
+      if (!header) return;
+      window.addEventListener("scroll", function() {
+        header.classList.toggle("is-compact", window.scrollY > 24);
+      }, { passive: true });
+    })();
+
+    function setEntryDirection(dir) {
+      entryDirection = dir === "saida" ? "saida" : "entrada";
+      const btnIn = document.getElementById("btn-dir-entrada");
+      const btnOut = document.getElementById("btn-dir-saida");
+      if (entryDirection === "entrada") {
+        btnIn.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-emerald-600 text-white transition";
+        btnOut.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition";
+      } else {
+        btnOut.className = "px-3.5 py-1.5 rounded-lg text-xs font-extrabold bg-rose-600 text-white transition";
+        btnIn.className = "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-300 hover:bg-slate-200 transition";
+      }
+    }
+
+    function formatBRL(val) {
+      return (Number(val) || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+    }
+
+    function formatDateBR(iso) {
+      if (!iso) return "—";
+      const parts = String(iso).split("T")[0].split("-");
+      if (parts.length !== 3) return iso;
+      return parts[2] + "/" + parts[1] + "/" + parts[0];
+    }
+
+    function parseBrazilianNumber(str) {
+      if (str.indexOf(",") !== -1) return parseFloat(str.replace(/\./g, "").replace(",", "."));
+      return parseFloat(str);
+    }
+
+    function parseLine(line) {
+      let s = String(line || "").trim();
+      s = s.replace(/^\[?\d{1,2}\/\d{1,2}\/\d{2,4}(?:,\s*|\s+)\d{1,2}:\d{2}(?::\d{2})?\]?\s*(?:-\s*)?[^:\n]+:\s*/i, "");
+      const prefixed = s.match(/^(entrada|sa[ií]da)\s+(.+?)\s+([\d.,]+)$/i);
+      if (prefixed) {
+        const isEntry = prefixed[1].toLowerCase().indexOf("entrada") === 0;
+        const desc = prefixed[2].trim();
+        const amount = parseBrazilianNumber(prefixed[3]);
+        if (!desc || isNaN(amount) || amount <= 0) return null;
+        return { isEntry, desc, amount };
+      }
+      const plain = s.match(/^(.+?)\s+([\d.,]+)$/);
+      if (plain) {
+        const desc = plain[1].trim();
+        const amount = parseBrazilianNumber(plain[2]);
+        if (!desc || isNaN(amount) || amount <= 0) return null;
+        return { isEntry: entryDirection === "entrada", desc, amount };
+      }
+      return null;
+    }
+
+    function isImageAttachment(att) {
+      if (!att) return false;
+      const mime = String(att.type || "").toLowerCase();
+      return mime.indexOf("image/") === 0 || String(att.data || "").indexOf("data:image/") === 0;
+    }
+
+    function handleNewFileSelected(event) {
+      const file = event.target.files && event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(ev) {
+        pendingAttachment = {
+          name: file.name || "arquivo",
+          type: file.type || "application/octet-stream",
+          data: ev.target.result
+        };
+        const iconEl = document.getElementById("entry-new-attachment-icon");
+        iconEl.innerHTML = isImageAttachment(pendingAttachment)
+          ? '<img src="' + pendingAttachment.data + '" alt="" class="w-full h-full object-cover" />'
+          : '<span>📎</span>';
+        document.getElementById("entry-new-attachment-preview").classList.remove("hidden");
+        document.getElementById("entry-clear-file-btn").classList.remove("hidden");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function clearNewAttachment() {
+      pendingAttachment = null;
+      const el = document.getElementById("entry-file-input");
+      if (el) el.value = "";
+      document.getElementById("entry-new-attachment-preview").classList.add("hidden");
+      document.getElementById("entry-clear-file-btn").classList.add("hidden");
+    }
+
+    function openAttachmentViewer(att) {
+      if (!att || !att.data) return;
+      if (isImageAttachment(att)) {
+        document.getElementById("image-modal-img").src = att.data;
+        document.getElementById("image-view-modal").classList.remove("hidden");
+        return;
+      }
+      const a = document.createElement("a");
+      a.href = att.data;
+      a.download = att.name || "arquivo";
+      a.click();
+    }
+
+    function closeImageModal() {
+      document.getElementById("image-view-modal").classList.add("hidden");
+      document.getElementById("image-modal-img").src = "";
+    }
+
+    function processEntries() {
+      const raw = document.getElementById("entry-input").value.trim();
+      if (!raw) return alert("Digite ou cole uma linha com descrição e valor.");
+
+      const lines = raw.split(/\r?\n/).map(function(l) { return l.trim(); }).filter(Boolean);
+      const nowIso = todayISO();
+      const nowLabel = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      const attached = pendingAttachment || null;
+      let count = 0;
+      const errors = [];
+      const newDbRows = [];
+
+      lines.forEach(function(line, idx) {
+        const parsed = parseLine(line);
+        if (!parsed) {
+          errors.push(line);
+          return;
+        }
+        state.cash += parsed.isEntry ? parsed.amount : -parsed.amount;
+        const itemAtt = idx === 0 ? attached : null;
+
+        state.logs.unshift({
+          id: Date.now() + Math.random(),
+          type: parsed.isEntry ? "entrada" : "saida",
+          desc: parsed.desc,
+          amount: parsed.amount,
+          dateISO: nowIso,
+          date: nowLabel,
+          attachment: itemAtt
+        });
+
+        newDbRows.push({
+          tipo: parsed.isEntry ? "entrada" : "saida",
+          descricao: parsed.desc,
+          valor: parsed.amount,
+          origem: "ZAP"
+        });
+        count++;
+      });
+
+      if (count > 0) {
+        document.getElementById("entry-input").value = "";
+        clearNewAttachment();
+        persistState({ newLogs: newDbRows });
+      }
+      if (errors.length > 0) {
+        alert("Processados: " + count + "\nNão reconhecidos:\n- " + errors.join("\n- "));
+      }
+    }
+
+    function deleteLog(index) {
+      const item = state.logs[index];
+      if (!item) return;
+      if (!confirm("Mover este lançamento para a lixeira?\n" + item.desc + " — " + formatBRL(item.amount))) return;
+      state.logs.splice(index, 1);
+      state.cash += item.type === "entrada" ? -(Number(item.amount) || 0) : (Number(item.amount) || 0);
+      state.trash.unshift({
+        ...item,
+        deletedAt: new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" })
+      });
+      persistState({ deleteLogItem: item });
+    }
+
+    function restoreTrashItem(idx) {
+      const item = state.trash[idx];
+      if (!item) return;
+      state.trash.splice(idx, 1);
+      state.cash += item.type === "entrada" ? (Number(item.amount) || 0) : -(Number(item.amount) || 0);
+      const restored = {
+        id: Date.now() + Math.random(),
+        type: item.type,
+        desc: item.desc,
+        amount: Number(item.amount) || 0,
+        dateISO: item.dateISO || todayISO(),
+        date: item.date || new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+        attachment: item.attachment || null
+      };
+      state.logs.unshift(restored);
+      persistState({
+        newLogs: [{
+          tipo: restored.type,
+          descricao: restored.desc,
+          valor: restored.amount,
+          origem: "ZAP"
+        }]
+      });
+    }
+
+    function permanentDeleteTrash(idx) {
+      if (!confirm("Apagar definitivamente da lixeira?")) return;
+      state.trash.splice(idx, 1);
+      saveLocalCacheOnly();
+      renderAll();
+    }
+
+    function openReportModal() {
+      if (!document.getElementById("report-start-date").value) {
+        document.getElementById("report-start-date").value = todayISO();
+      }
+      renderReportModal();
+      document.getElementById("report-modal").classList.remove("hidden");
+    }
+
+    function closeReportModal() {
+      document.getElementById("report-modal").classList.add("hidden");
+    }
+
+    function setReportToday() {
+      const t = todayISO();
+      document.getElementById("report-start-date").value = t;
+      document.getElementById("report-end-date").value = "";
+      renderReportModal();
+    }
+
+    function clearReportDates() {
+      document.getElementById("report-start-date").value = "";
+      document.getElementById("report-end-date").value = "";
+      renderReportModal();
+    }
+
+    function renderReportModal() {
+      const start = document.getElementById("report-start-date").value;
+      const end = document.getElementById("report-end-date").value;
+
+      const filtered = state.logs.filter(function(item) {
+        const d = item.dateISO || "";
+        if (!d) return !start && !end;
+        if (start && end) return d >= start && d <= end;
+        if (start) return d === start;
+        if (end) return d <= end;
+        return true;
+      });
+
+      let totalIn = 0;
+      let totalOut = 0;
+      filtered.forEach(function(item) {
+        const v = Number(item.amount) || 0;
+        if (item.type === "entrada") totalIn += v;
+        else totalOut += v;
+      });
+
+      document.getElementById("report-total-in").textContent = formatBRL(totalIn);
+      document.getElementById("report-total-out").textContent = formatBRL(totalOut);
+      document.getElementById("report-net").textContent = formatBRL(totalIn - totalOut);
+
+      const container = document.getElementById("report-results");
+      if (filtered.length === 0) {
+        container.innerHTML = '<p class="py-5 text-center text-slate-400">Nenhuma movimentação encontrada para o filtro selecionado.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(function(item) {
+        const isIn = item.type === "entrada";
+        return '<div class="py-2.5 flex items-center justify-between gap-2">' +
+          '<div>' +
+            '<span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold mr-2 ' + (isIn ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-800") + '">' +
+              (isIn ? "ENTRADA" : "SAÍDA") +
+            '</span>' +
+            '<span class="font-semibold text-slate-800">' + item.desc + '</span>' +
+            '<span class="text-[10px] text-slate-400 ml-2">' + formatDateBR(item.dateISO) + '</span>' +
+          '</div>' +
+          '<span class="font-extrabold tabular-nums ' + (isIn ? "text-emerald-700" : "text-rose-600") + '">' +
+            (isIn ? "+" : "−") + " " + formatBRL(item.amount) +
+          '</span>' +
+        '</div>';
+      }).join("");
+    }
+
+    function getBottleAvgSalePrice(size) {
+      const matching = state.products.filter(function(p) { return p.bottle === size; });
+      let wSum = 0;
+      let vSum = 0;
+      matching.forEach(function(p) {
+        const w = p.histWeight || 1;
+        wSum += w;
+        vSum += p.avgPrice * w;
+      });
+      return wSum > 0 ? vSum / wSum : 0;
+    }
+
+    function updateEmptyAvailableHint() {
+      const code = document.getElementById("mov-product").value;
+      const prod = state.products.find(function(p) { return p.code === code; });
+      const hintEl = document.getElementById("empty-available-hint");
+      if (!prod || !hintEl) return;
+      if (prod.bottle === "5L" || prod.bottle === "1L") {
+        hintEl.textContent = "Vazias de " + prod.bottle + " disponíveis: " + state.emptyBottles[prod.bottle].qty.toLocaleString("pt-BR") + " un | Preço médio fixo: " + formatBRL(prod.avgPrice);
+      } else {
+        hintEl.textContent = "Preço médio fixo: " + formatBRL(prod.avgPrice);
+      }
+    }
+
+    function setInitialCash() {
+      const val = parseFloat(document.getElementById("input-initial-cash").value);
+      if (isNaN(val)) return alert("Informe um valor numérico válido.");
+      state.cash = val;
+      document.getElementById("input-initial-cash").value = "";
+      persistState();
+    }
+
+    function adjustEmptyBottle(size, sign) {
+      const input = document.getElementById(size === "5L" ? "add-empty-5l" : "add-empty-1l");
+      const qty = parseInt(input.value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe uma quantidade maior que zero.");
+      const next = state.emptyBottles[size].qty + sign * qty;
+      if (next < 0) return alert("Saldo não pode ficar negativo.");
+      state.emptyBottles[size].qty = next;
+      input.value = "";
+      persistState();
+    }
+
+    function handleProduction() {
+      const code = document.getElementById("mov-product").value;
+      const qty = parseInt(document.getElementById("mov-qty").value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe a quantidade produzida.");
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (!prod) return;
+
+      if (prod.bottle === "5L" || prod.bottle === "1L") {
+        if (state.emptyBottles[prod.bottle].qty < qty) {
+          if (!confirm("Apenas " + state.emptyBottles[prod.bottle].qty + " garrafas vazias de " + prod.bottle + " disponíveis. Zerar vazias e lançar mesmo assim?")) return;
+          state.emptyBottles[prod.bottle].qty = 0;
+        } else {
+          state.emptyBottles[prod.bottle].qty -= qty;
+        }
+      }
+
+      prod.stock += qty;
+      document.getElementById("mov-qty").value = "";
+      persistState({ productCode: prod.code });
+    }
+
+    function handleFinishedExit() {
+      const code = document.getElementById("mov-product").value;
+      const qty = parseInt(document.getElementById("mov-qty").value, 10);
+      if (isNaN(qty) || qty <= 0) return alert("Informe a quantidade de saída.");
+      const prod = state.products.find(function(p) { return p.code === code; });
+      if (!prod) return;
+      if (prod.stock < qty) return alert("Estoque insuficiente (" + prod.stock + " un).");
+      prod.stock -= qty;
+      document.getElementById("mov-qty").value = "";
+      persistState({ productCode: prod.code });
+    }
+
+    function openStockedProductsModal() {
+      renderStockedProductsViews();
+      document.getElementById("stocked-products-modal").classList.remove("hidden");
+    }
+
+    function closeStockedProductsModal() {
+      document.getElementById("stocked-products-modal").classList.add("hidden");
+    }
+
+    function switchFinTab(tab) {
+      currentFinTab = tab;
+      document.getElementById("tab-receivable").className = tab === "receivable"
+        ? "flex-1 py-3 text-xs font-bold border-b-2 border-indigo-600 text-indigo-700 bg-indigo-50/40"
+        : "flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      document.getElementById("tab-payable").className = tab === "payable"
+        ? "flex-1 py-3 text-xs font-bold border-b-2 border-rose-600 text-rose-700 bg-rose-50/40"
+        : "flex-1 py-3 text-xs font-bold border-b-2 border-transparent text-slate-500 hover:text-slate-700";
+      renderFinancialList();
+    }
+
+    function addFinancialTitle() {
+      const desc = document.getElementById("fin-desc").value.trim();
+      const dueDate = document.getElementById("fin-date").value || todayISO();
+      const val = parseFloat(document.getElementById("fin-val").value);
+      if (!desc || isNaN(val) || val <= 0) return alert("Preencha nome e valor válido.");
+
+      const item = { id: Date.now() + Math.random(), desc, dueDate, amount: val };
+      if (currentFinTab === "receivable") {
+        state.receivables.unshift(item);
+      } else {
+        state.payables.unshift(item);
+      }
+      document.getElementById("fin-desc").value = "";
+      document.getElementById("fin-val").value = "";
+
+      persistState({
+        newTitle: {
+          tipo: currentFinTab === "receivable" ? "receber" : "pagar",
+          descricao: desc,
+          valor: val,
+          data_vencimento: dueDate,
+          status: "pendente"
+        }
+      });
+    }
+
+    function getDueBadge(dueDate) {
+      if (!dueDate) return "";
+      const today = todayISO();
+      if (dueDate < today) {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-700 border border-rose-200">Vencida</span>';
+      }
+      if (dueDate === today) {
+        return '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300">Vence Hoje</span>';
+      }
+      return '<span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600">' + formatDateBR(dueDate) + '</span>';
+    }
+
+    function settleFinancialTitle(type, id) {
+      const nowIso = todayISO();
+      const nowLabel = new Date().toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+      let logRow = null;
+
+      if (type === "receivable") {
+        const idx = state.receivables.findIndex(function(i) { return i.id === id; });
+        if (idx > -1) {
+          const item = state.receivables.splice(idx, 1)[0];
+          state.cash += item.amount;
+          logRow = { tipo: "entrada", descricao: "Recebimento: " + item.desc, valor: item.amount, origem: "ZAP" };
+          state.logs.unshift({ id: Date.now() + Math.random(), type: "entrada", desc: logRow.descricao, amount: item.amount, dateISO: nowIso, date: nowLabel });
+        }
+      } else {
+        const idx = state.payables.findIndex(function(i) { return i.id === id; });
+        if (idx > -1) {
+          const item = state.payables.splice(idx, 1)[0];
+          state.cash -= item.amount;
+          logRow = { tipo: "saida", descricao: "Pagamento: " + item.desc, valor: item.amount, origem: "ZAP" };
+          state.logs.unshift({ id: Date.now() + Math.random(), type: "saida", desc: logRow.descricao, amount: item.amount, dateISO: nowIso, date: nowLabel });
+        }
+      }
+
+      persistState({
+        settleTitleId: typeof id === "number" && id < 1e12 ? id : null,
+        newLogs: logRow ? [logRow] : []
+      });
+    }
+
+    function deleteFinancialTitle(type, id) {
+      if (type === "receivable") {
+        state.receivables = state.receivables.filter(function(i) { return i.id !== id; });
+      } else {
+        state.payables = state.payables.filter(function(i) { return i.id !== id; });
+      }
+      persistState({ deleteTitleId: typeof id === "number" && id < 1e12 ? id : null });
+    }
+
+    function renderFinancialList() {
+      const container = document.getElementById("fin-list");
+      const list = currentFinTab === "receivable" ? state.receivables : state.payables;
+      if (list.length === 0) {
+        container.innerHTML = '<p class="py-5 text-center text-slate-400">Nenhum registro pendente.</p>';
+        return;
+      }
+
+      container.innerHTML = list.map(function(item) {
+        const badge = currentFinTab === "receivable" ? getDueBadge(item.dueDate) : (item.dueDate ? '<span class="text-[10px] text-slate-500">' + formatDateBR(item.dueDate) + '</span>' : '');
+        return '<div class="py-2.5 flex items-center justify-between gap-2">' +
+          '<div class="min-w-0">' +
+            '<div class="flex items-center gap-2 flex-wrap">' +
+              '<span class="font-semibold text-slate-800">' + item.desc + '</span>' +
+              badge +
+            '</div>' +
+            '<span class="font-bold tabular-nums ' + (currentFinTab === "receivable" ? "text-indigo-700" : "text-rose-600") + '">' + formatBRL(item.amount) + '</span>' +
+          '</div>' +
+          '<div class="flex items-center gap-1.5 shrink-0">' +
+            '<button type="button" onclick="settleFinancialTitle(\'' + currentFinTab + '\', ' + item.id + ')" class="px-2.5 py-1 text-[11px] font-bold rounded bg-emerald-600 hover:bg-emerald-700 text-white">' +
+              (currentFinTab === "receivable" ? "Receber" : "Pagar") +
+            '</button>' +
+            '<button type="button" onclick="deleteFinancialTitle(\'' + currentFinTab + '\', ' + item.id + ')" class="px-2 py-1 text-[11px] font-bold rounded bg-slate-100 hover:bg-slate-200 text-slate-600">✕</button>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
+
+    function saveCompanyLastPrice() {
+      const company = document.getElementById("last-price-company").value.trim();
+      const prodCode = document.getElementById("last-price-product").value;
+      const price = parseFloat(document.getElementById("last-price-value").value);
+      if (!company) return alert("Informe o nome da empresa.");
+      if (isNaN(price) || price <= 0) return alert("Informe um valor válido.");
+
+      const prod = state.products.find(function(p) { return p.code === prodCode; });
+      const prodName = prod ? prod.name : prodCode;
+      const now = todayISO();
+
+      const existingIdx = state.companyPrices.findIndex(function(r) {
+        return r.company.toLowerCase() === company.toLowerCase() && r.productCode === prodCode;
+      });
+
+      const entry = { company: company.toUpperCase(), productCode: prodCode, productName: prodName, price, updatedAt: now };
+      if (existingIdx > -1) {
+        state.companyPrices[existingIdx] = entry;
+      } else {
+        state.companyPrices.unshift(entry);
+      }
+
+      document.getElementById("last-price-value").value = "";
+      persistState({
+        upsertCompanyPrice: {
+          empresa: entry.company,
+          codigo_produto: entry.productCode,
+          nome_produto: entry.productName,
+          ultimo_valor: entry.price,
+          data_compra: now,
+          data_atualizacao: now,
+          updated_at: new Date().toISOString()
+        }
+      });
+    }
+
+    function renderCompanyPricesTable() {
+      const q = (document.getElementById("company-search-input").value || "").trim().toLowerCase();
+      const tbody = document.getElementById("company-prices-tbody");
+      document.getElementById("company-prices-count").textContent = String(state.companyPrices.length);
+
+      const list = state.companyPrices.filter(function(r) {
+        if (!q) return true;
+        return r.company.toLowerCase().indexOf(q) !== -1 || r.productName.toLowerCase().indexOf(q) !== -1;
+      });
+
+      if (list.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="4" class="py-4 text-center text-slate-400">Nenhum registro encontrado (clique em Atualizar Nuvem para puxar do banco).</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = list.map(function(r) {
+        return '<tr class="hover:bg-slate-50">' +
+          '<td class="py-2.5 px-3 font-semibold text-slate-900">' + r.company + '</td>' +
+          '<td class="py-2.5 px-3 text-slate-700">' + r.productName + '</td>' +
+          '<td class="py-2.5 px-3 text-right font-extrabold text-emerald-700 tabular-nums">' + formatBRL(r.price) + '</td>' +
+          '<td class="py-2.5 px-3 text-right text-slate-500">' + formatDateBR(r.updatedAt || r.date) + '</td>' +
+        '</tr>';
+      }).join("");
+    }
+
+    function renderStockedProductsViews() {
+      const stocked = state.products.filter(function(p) { return (Number(p.stock) || 0) > 0; });
+      document.getElementById("stocked-count-badge").textContent = String(stocked.length);
+
+      const inlineEl = document.getElementById("stocked-products-inline");
+      if (stocked.length === 0) {
+        inlineEl.innerHTML = '<p class="py-4 text-center text-slate-400">Nenhum produto com saldo em estoque no momento.</p>';
+      } else {
+        inlineEl.innerHTML = stocked.map(function(p) {
+          return '<div class="py-2 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0">' +
+              '<span class="font-semibold text-slate-900">' + p.name + '</span>' +
+              '<span class="text-[11px] text-slate-500 ml-2 tabular-nums">(' + p.stock.toLocaleString("pt-BR") + ' un × ' + formatBRL(p.avgPrice) + ')</span>' +
+            '</div>' +
+            '<span class="font-bold text-slate-900 tabular-nums shrink-0">' + formatBRL(p.stock * p.avgPrice) + '</span>' +
+          '</div>';
+        }).join("");
+      }
+
+      const modalTbody = document.getElementById("stocked-modal-tbody");
+      if (stocked.length === 0) {
+        modalTbody.innerHTML = '<tr><td colspan="5" class="py-5 text-center text-slate-400">Nenhum produto com estoque maior que zero.</td></tr>';
+      } else {
+        modalTbody.innerHTML = stocked.map(function(p) {
+          const emb = p.bottle === "5L" ? "5L" : (p.bottle === "1L" ? "1L" : "Granel/IBC");
+          return '<tr>' +
+            '<td class="py-2.5 px-3 font-semibold text-slate-900">' + p.name + '</td>' +
+            '<td class="py-2.5 px-3 text-center text-slate-600">' + emb + '</td>' +
+            '<td class="py-2.5 px-3 text-right font-bold tabular-nums">' + p.stock.toLocaleString("pt-BR") + ' un</td>' +
+            '<td class="py-2.5 px-3 text-right font-semibold text-slate-700 tabular-nums">' + formatBRL(p.avgPrice) + '</td>' +
+            '<td class="py-2.5 px-3 text-right font-extrabold text-slate-900 tabular-nums">' + formatBRL(p.stock * p.avgPrice) + '</td>' +
+          '</tr>';
+        }).join("");
+      }
+    }
+
+    function renderAll() {
+      const q5 = state.emptyBottles["5L"].qty;
+      const avg5 = getBottleAvgSalePrice("5L");
+      const val5 = q5 * avg5;
+
+      const q1 = state.emptyBottles["1L"].qty;
+      const avg1 = getBottleAvgSalePrice("1L");
+      const val1 = q1 * avg1;
+
+      const totalEmptyVal = val5 + val1;
+
+      document.getElementById("avg-sale-5l").textContent = formatBRL(avg5);
+      document.getElementById("qty-empty-5l").textContent = q5.toLocaleString("pt-BR") + " un";
+      document.getElementById("val-empty-5l").textContent = formatBRL(val5);
+
+      document.getElementById("avg-sale-1l").textContent = formatBRL(avg1);
+      document.getElementById("qty-empty-1l").textContent = q1.toLocaleString("pt-BR") + " un";
+      document.getElementById("val-empty-1l").textContent = formatBRL(val1);
+
+      document.getElementById("empty-bottles-total-badge").textContent = "Potencial Vazias: " + formatBRL(totalEmptyVal);
+
+      const movSelect = document.getElementById("mov-product");
+      const prevMov = movSelect.value;
+      movSelect.innerHTML = state.products.map(function(p) {
+        return '<option value="' + p.code + '">' + p.name + ' (' + p.stock + ' un)</option>';
+      }).join("");
+      if (prevMov) movSelect.value = prevMov;
+
+      const priceSelect = document.getElementById("last-price-product");
+      const prevPriceProd = priceSelect.value;
+      priceSelect.innerHTML = state.products.map(function(p) {
+        return '<option value="' + p.code + '">' + p.name + '</option>';
+      }).join("");
+      if (prevPriceProd) priceSelect.value = prevPriceProd;
+
+      updateEmptyAvailableHint();
+      renderStockedProductsViews();
+
+      let totalFinishedVal = 0;
+      state.products.forEach(function(p) {
+        totalFinishedVal += (Number(p.stock) || 0) * (Number(p.avgPrice) || 0);
+      });
+      document.getElementById("finished-stock-badge").textContent = "Total Pronto: " + formatBRL(totalFinishedVal);
+
+      const totalStockVal = totalEmptyVal + totalFinishedVal;
+      const totalRec = state.receivables.reduce(function(acc, i) { return acc + (Number(i.amount) || 0); }, 0);
+      const totalPay = state.payables.reduce(function(acc, i) { return acc + (Number(i.amount) || 0); }, 0);
+      const netWorth = state.cash + totalStockVal + totalRec - totalPay;
+
+      document.getElementById("kpi-cash").textContent = formatBRL(state.cash);
+      document.getElementById("kpi-stock-total").textContent = formatBRL(totalStockVal);
+      document.getElementById("kpi-stock-breakdown").textContent = "Pronto: " + formatBRL(totalFinishedVal) + " | Vazias: " + formatBRL(totalEmptyVal);
+      document.getElementById("kpi-receivable").textContent = formatBRL(totalRec);
+      document.getElementById("kpi-receivable-count").textContent = state.receivables.length + " título(s) pendente(s)";
+      document.getElementById("kpi-payable").textContent = formatBRL(totalPay);
+      document.getElementById("kpi-payable-count").textContent = state.payables.length + " conta(s) pendente(s)";
+      document.getElementById("kpi-net-worth").textContent = formatBRL(netWorth);
+
+      document.getElementById("entry-count").textContent = state.logs.length + " lançamento(s)";
+      const histEl = document.getElementById("entry-history");
+      if (state.logs.length === 0) {
+        histEl.innerHTML = '<p class="py-4 text-center text-slate-400">Nenhum lançamento registrado.</p>';
+      } else {
+        histEl.innerHTML = state.logs.slice(0, 30).map(function(log, idx) {
+          const att = log.attachment;
+          const attHtml = att && att.data
+            ? (isImageAttachment(att)
+                ? '<img src="' + att.data + '" alt="" onclick="openAttachmentViewer(state.logs[' + idx + '].attachment)" class="w-6 h-6 rounded object-cover border border-slate-200 cursor-pointer shrink-0" />'
+                : '<button type="button" onclick="openAttachmentViewer(state.logs[' + idx + '].attachment)" class="w-6 h-6 text-[11px] font-bold rounded bg-sky-100 text-sky-800 flex items-center justify-center shrink-0">📎</button>')
+            : "";
+
+          return '<div class="py-2 flex items-center justify-between gap-2">' +
+            '<div class="min-w-0 flex items-center gap-1.5">' +
+              attHtml +
+              '<div class="min-w-0">' +
+                '<span class="inline-block w-2 h-2 rounded-full mr-1 ' + (log.type === "entrada" ? "bg-emerald-500" : "bg-rose-500") + '"></span>' +
+                '<span class="font-semibold text-slate-800">' + log.desc + '</span>' +
+                '<span class="text-[10px] text-slate-400 ml-1">' + log.date + '</span>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<span class="font-bold tabular-nums ' + (log.type === "entrada" ? "text-emerald-700" : "text-rose-600") + '">' +
+                (log.type === "entrada" ? "+" : "−") + " " + formatBRL(log.amount) +
+              '</span>' +
+              '<button type="button" onclick="deleteLog(' + idx + ')" class="px-1.5 py-0.5 text-[11px] font-bold rounded bg-slate-100 hover:bg-rose-100 text-slate-500 hover:text-rose-700">✕</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      document.getElementById("trash-count").textContent = state.trash.length + " item(ns)";
+      const trashEl = document.getElementById("trash-list");
+      if (state.trash.length === 0) {
+        trashEl.innerHTML = '<p class="py-3 text-center text-slate-400">Lixeira vazia.</p>';
+      } else {
+        trashEl.innerHTML = state.trash.slice(0, 20).map(function(item, idx) {
+          return '<div class="py-2 flex items-center justify-between gap-2">' +
+            '<span class="font-semibold text-slate-600 line-through truncate">' + item.desc + '</span>' +
+            '<div class="flex items-center gap-1.5 shrink-0">' +
+              '<span class="font-bold text-slate-500 tabular-nums">' + formatBRL(item.amount) + '</span>' +
+              '<button type="button" onclick="restoreTrashItem(' + idx + ')" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-emerald-100 text-emerald-800">Restaurar</button>' +
+              '<button type="button" onclick="permanentDeleteTrash(' + idx + ')" class="px-1.5 py-0.5 text-[10px] font-bold rounded bg-rose-100 text-rose-700">✕</button>' +
+            '</div>' +
+          '</div>';
+        }).join("");
+      }
+
+      renderFinancialList();
+      renderCompanyPricesTable();
+      if (!document.getElementById("report-modal").classList.contains("hidden")) {
+        renderReportModal();
+      }
+    }
+
+    function openConfigModal() {
+      document.getElementById("modal-sb-url").value = config.sbUrl || DEFAULT_SB_URL;
+      document.getElementById("modal-sb-key").value = config.sbKey || "";
+      document.getElementById("config-modal").classList.remove("hidden");
+    }
+
+    function closeConfigModal() {
+      document.getElementById("config-modal").classList.add("hidden");
+    }
+
+    function sbHeaders(extra) {
+      return Object.assign({
+        "Content-Type": "application/json",
+        "apikey": config.sbKey,
+        "Authorization": "Bearer " + config.sbKey,
+        "Prefer": "return=representation"
+      }, extra || {});
+    }
+
+    function updateStatusBadge() {
+      const badge = document.getElementById("cloud-status-badge");
+      if (sbConnected) {
+        badge.textContent = "Supabase: Conectado";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40";
+      } else if (config.sbKey) {
+        badge.textContent = "Supabase: Reconectando...";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40";
+      } else {
+        badge.textContent = "Supabase: Local";
+        badge.className = "px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-300 border border-slate-700";
+      }
+    }
+
+    async function saveConfigAndConnect() {
+      config.sbUrl = normalizeSupabaseUrl(document.getElementById("modal-sb-url").value);
+      config.sbKey = document.getElementById("modal-sb-key").value.trim();
+      saveConfig();
+      closeConfigModal();
+      await syncFromCloud(true, false);
+    }
+
+    async function syncFromCloud(showAlert, silentError) {
+      if (!config.sbUrl || !config.sbKey) {
+        if (showAlert) openConfigModal();
+        return;
+      }
+      try {
+        const resCaixa = await fetch(config.sbUrl + "/rest/v1/caixa_config?id=eq.1&select=saldo_atual", { headers: sbHeaders() });
+        if (!resCaixa.ok) throw new Error("HTTP " + resCaixa.status);
+        const rowsCaixa = await resCaixa.json();
+        if (rowsCaixa && rowsCaixa[0]) state.cash = Number(rowsCaixa[0].saldo_atual) || 0;
+
+        const resBottles = await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?select=*", { headers: sbHeaders() });
+        if (resBottles.ok) {
+          const rowsB = await resBottles.json();
+          rowsB.forEach(function(b) {
+            if (b.tamanho === "5L" || b.tamanho === "1L") {
+              state.emptyBottles[b.tamanho].qty = Number(b.quantidade_atual) || 0;
+            }
+          });
+        }
+
+        const resProds = await fetch(config.sbUrl + "/rest/v1/produtos_config?select=*&order=id.asc", { headers: sbHeaders() });
+        if (resProds.ok) {
+          const rowsP = await resProds.json();
+          if (rowsP && rowsP.length > 0) {
+            state.products = rowsP.map(function(p) {
+              return {
+                code: p.codigo_bling,
+                name: p.nome,
+                stock: Number(p.estoque_atual) || 0,
+                avgPrice: Number(p.preco_medio_venda) || 0,
+                histWeight: Number(p.peso_historico) || 1,
+                bottle: p.tamanho_garrafa || "none"
+              };
+            });
+          }
+        }
+
+        const resLanc = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros?select=*&order=created_at.desc&limit=100", { headers: sbHeaders() });
+        if (resLanc.ok) {
+          const rowsL = await resLanc.json();
+          state.logs = rowsL.map(function(l) {
+            const dt = new Date(l.created_at);
+            const iso = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+            const att = l.anexo_dados ? { name: l.anexo_nome || "arquivo", type: l.anexo_tipo || "application/octet-stream", data: l.anexo_dados } : null;
+            return {
+              id: l.id,
+              type: l.tipo,
+              desc: l.descricao,
+              amount: Number(l.valor) || 0,
+              dateISO: iso,
+              date: dt.toLocaleString("pt-BR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }),
+              attachment: att
+            };
+          });
+        }
+
+        const resTit = await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?select=*&status=eq.pendente&order=created_at.desc", { headers: sbHeaders() });
+        if (resTit.ok) {
+          const rowsT = await resTit.json();
+          state.receivables = rowsT.filter(function(t) { return t.tipo === "receber"; }).map(function(t) {
+            return { id: t.id, desc: t.descricao, dueDate: t.data_vencimento || "", amount: Number(t.valor) || 0 };
+          });
+          state.payables = rowsT.filter(function(t) { return t.tipo === "pagar"; }).map(function(t) {
+            return { id: t.id, desc: t.descricao, dueDate: t.data_vencimento || "", amount: Number(t.valor) || 0 };
+          });
+        }
+
+        const resPrices = await fetch(config.sbUrl + "/rest/v1/precos_empresa_produto?select=*&order=empresa.asc,nome_produto.asc", { headers: sbHeaders() });
+        if (resPrices.ok) {
+          const rowsPr = await resPrices.json();
+          state.companyPrices = rowsPr.map(function(r) {
+            return {
+              id: r.id,
+              company: r.empresa,
+              productCode: r.codigo_produto,
+              productName: r.nome_produto,
+              price: Number(r.ultimo_valor) || 0,
+              updatedAt: r.data_atualizacao || r.data_compra || ""
+            };
+          });
+        }
+
+        sbConnected = true;
+        updateStatusBadge();
+        saveLocalCacheOnly();
+        renderAll();
+        if (showAlert) alert("Dados atualizados direto do Supabase!");
+      } catch (err) {
+        sbConnected = false;
+        updateStatusBadge();
+        if (!silentError) alert("Erro ao sincronizar: " + err.message);
+      }
+    }
+
+    async function persistState(options) {
+      options = options || {};
+      saveLocalCacheOnly();
+      renderAll();
+      if (!config.sbUrl || !config.sbKey) return;
+
+      try {
+        await fetch(config.sbUrl + "/rest/v1/caixa_config?id=eq.1", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({ saldo_atual: state.cash, updated_at: new Date().toISOString() })
+        });
+
+        await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?tamanho=eq.5L", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({ quantidade_atual: state.emptyBottles["5L"].qty, updated_at: new Date().toISOString() })
+        });
+
+        await fetch(config.sbUrl + "/rest/v1/garrafas_vazias?tamanho=eq.1L", {
+          method: "PATCH",
+          headers: sbHeaders(),
+          body: JSON.stringify({ quantidade_atual: state.emptyBottles["1L"].qty, updated_at: new Date().toISOString() })
+        });
+
+        if (options.productCode) {
+          const prod = state.products.find(function(p) { return p.code === options.productCode; });
+          if (prod) {
+            await fetch(config.sbUrl + "/rest/v1/produtos_config?codigo_bling=eq." + encodeURIComponent(prod.code), {
+              method: "PATCH",
+              headers: sbHeaders(),
+              body: JSON.stringify({ estoque_atual: prod.stock, updated_at: new Date().toISOString() })
+            });
+          }
+        }
+
+        if (options.newLogs && options.newLogs.length > 0) {
+          const payload = options.newLogs.map(function(it) {
+            return {
+              tipo: it.tipo,
+              descricao: it.descricao,
+              valor: it.valor,
+              origem: it.origem || "ZAP"
+            };
+          });
+          await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros", {
+            method: "POST",
+            headers: sbHeaders(),
+            body: JSON.stringify(payload)
+          });
+        }
+
+        if (options.deleteLogItem) {
+          const del = options.deleteLogItem;
+          const isDbId = typeof del.id === "number" && Number.isInteger(del.id) && del.id > 0 && del.id < 1e12;
+          const url = isDbId
+            ? config.sbUrl + "/rest/v1/lancamentos_financeiros?id=eq." + encodeURIComponent(del.id)
+            : config.sbUrl + "/rest/v1/lancamentos_financeiros?tipo=eq." + encodeURIComponent(del.type) + "&descricao=eq." + encodeURIComponent(del.desc) + "&order=created_at.desc&limit=1";
+          await fetch(url, { method: "DELETE", headers: sbHeaders() });
+        }
+
+        if (options.newTitle) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros", {
+            method: "POST",
+            headers: sbHeaders(),
+            body: JSON.stringify(options.newTitle)
+          });
+        }
+
+        if (options.settleTitleId) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?id=eq." + options.settleTitleId, {
+            method: "PATCH",
+            headers: sbHeaders(),
+            body: JSON.stringify({ status: "liquidado", liquidado_em: new Date().toISOString() })
+          });
+        }
+
+        if (options.deleteTitleId) {
+          await fetch(config.sbUrl + "/rest/v1/titulos_financeiros?id=eq." + options.deleteTitleId, {
+            method: "DELETE",
+            headers: sbHeaders()
+          });
+        }
+
+        if (options.upsertCompanyPrice) {
+          await fetch(config.sbUrl + "/rest/v1/precos_empresa_produto?on_conflict=empresa,codigo_produto", {
+            method: "POST",
+            headers: sbHeaders({ "Prefer": "resolution=merge-duplicates,return=representation" }),
+            body: JSON.stringify(options.upsertCompanyPrice)
+          });
+        }
+
+        sbConnected = true;
+        updateStatusBadge();
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function exportBackupJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "backup-aguas-vittoria-" + todayISO() + ".json";
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    document.getElementById("fin-date").value = todayISO();
+    setEntryDirection("entrada");
+    renderAll();
+    updateStatusBadge();
+    syncFromCloud(false, true);
+  </script>
+</body>
+</html>
