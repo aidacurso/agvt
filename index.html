@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Águas Vittoria — Painel Operacional & Financeiro</title>
+  <title>Águas Vittoria — Painel Operacional &amp; Financeiro</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <meta name="theme-color" content="#0f172a" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -29,7 +29,7 @@
           AV
         </div>
         <div>
-          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Águas Vittoria — Painel Operacional & Financeiro</h1>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight leading-tight">Águas Vittoria — Painel Operacional &amp; Financeiro</h1>
           <div class="flex items-center gap-2 text-xs text-slate-400 flex-wrap">
             <span>ZAP • Estoque Pronto • Garrafas Vazias • Balanço em Tempo Real</span>
             <span id="cloud-status-badge" class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40">
@@ -193,12 +193,12 @@
   <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6 flex-1">
 
     <!-- Bloco ZAP acima dos demais blocos de conteúdo -->
-    <section aria-label="Lançamento Rápido Padrão ZAP">
+    <section aria-label="Lançamento Entrada e Saída">
       <div id="zap-card" class="bg-white rounded-2xl border-2 border-emerald-500 shadow-sm overflow-hidden flex flex-col transition-colors duration-200">
         <div id="zap-header" class="px-5 py-3.5 bg-emerald-800 text-white flex flex-wrap items-center justify-between gap-2 transition-colors duration-200">
           <div>
             <h2 class="text-sm font-bold flex items-center gap-2">
-              <span>Lançamento Rápido — Padrão ZAP</span>
+              <span>Lançamento Entrada e Saída</span>
             </h2>
             <p class="text-[11px] text-white/90">Registro rápido de entradas, saídas ou frases como <code>saida 5 galoes VAZIOS para mulilube</code></p>
           </div>
@@ -728,7 +728,7 @@
           if (rowsProds && rowsProds.length > 0) {
             state.products = rowsProds.map(function(p) {
               return {
-                code: p.codigo_bling,
+                code: String(p.codigo_bling || "").trim(),
                 name: p.nome,
                 category: p.categoria || "Agua",
                 stock: Number(p.estoque_atual) || 0,
@@ -740,18 +740,31 @@
           }
         }
 
-        // Carrega empresas e últimos preços cadastrados para o dropdown
+        // Carrega empresas e últimos preços cadastrados com normalização e log no console
         try {
-          const resPrices = await fetch(config.sbUrl + "/rest/v1/precos_empresa_produto?select=*", {
+          const resPrices = await fetch(config.sbUrl + "/rest/v1/precos_empresa_produto?select=*&limit=2000", {
             headers: sbHeaders()
           });
           if (resPrices.ok) {
             const rowsPrices = await resPrices.json();
             if (Array.isArray(rowsPrices)) {
-              state.companyPrices = rowsPrices;
+              state.companyPrices = rowsPrices.map(function(item) {
+                return {
+                  empresa: String(item.empresa || "").trim(),
+                  codigo_produto: String(item.codigo_produto || "").trim().toUpperCase(),
+                  nome_produto: String(item.nome_produto || "").trim(),
+                  ultimo_valor: Number(item.ultimo_valor != null ? item.ultimo_valor : 0),
+                  data_compra: item.data_compra || null
+                };
+              });
+              console.log("precos_empresa_produto carregados:", state.companyPrices.length);
             }
+          } else {
+            console.error("Erro ao ler precos_empresa_produto:", resPrices.status, await resPrices.text());
           }
-        } catch (e) {}
+        } catch (e) {
+          console.error("Falha de rede ao ler precos_empresa_produto:", e);
+        }
 
         const resLanc = await fetch(config.sbUrl + "/rest/v1/lancamentos_financeiros?select=*&order=created_at.desc&limit=50", {
           headers: sbHeaders()
@@ -786,7 +799,7 @@
         updateStatusBadges();
         saveLocalCacheOnly();
         renderAll();
-        if (showAlert) alert("Dados atualizados do banco com sucesso!");
+        if (showAlert) alert("Dados atualizados do banco com sucesso! (" + state.companyPrices.length + " preços por empresa carregados)");
       } catch (err) {
         sbConnected = false;
         updateStatusBadges();
@@ -1149,16 +1162,24 @@
         .trim();
     }
 
+    function normCode(c) {
+      return String(c || "").trim().toUpperCase();
+    }
+
     function findCompanyProductPrice(empresaName, productCode) {
-      if (!empresaName) return null;
-      const source = state.companyPrices || window.REPORT_LAST_PRICES || [];
+      if (!empresaName || !Array.isArray(state.companyPrices) || state.companyPrices.length === 0) return null;
       const targetEmp = normText(empresaName);
-      const found = source.find(function(item) {
+      const targetCode = normCode(productCode);
+
+      const found = state.companyPrices.find(function(item) {
         const emp = normText(item.empresa || item.cliente || "");
-        const cod = String(item.codigo_produto || item.code || "").trim();
-        return emp === targetEmp && cod === productCode;
+        const cod = normCode(item.codigo_produto || item.code || "");
+        return emp === targetEmp && cod === targetCode;
       });
-      return found ? Number(found.ultimo_valor != null ? found.ultimo_valor : (found.preco != null ? found.preco : 0)) : null;
+
+      if (!found) return null;
+      const val = Number(found.ultimo_valor != null ? found.ultimo_valor : found.preco);
+      return isNaN(val) ? null : val;
     }
 
     function openSaidaEmpresaModal(prefill) {
@@ -1433,8 +1454,7 @@
           tipo: parsed.isEntry ? "entrada" : "saida",
           descricao: parsed.desc,
           valor: parsed.amount,
-          origem: "ZAP",
-          mensagem_original: line
+          origem: "ZAP"
         });
 
         processed++;
@@ -1755,3 +1775,4 @@
   </script>
 </body>
 </html>
+```[cite: 2, 3]
